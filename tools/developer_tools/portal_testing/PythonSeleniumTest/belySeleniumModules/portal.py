@@ -27,8 +27,12 @@ class Portal(BelySeleniumModuleBase):
         self.open_login_dialog()
         self.submit_login(login, password)
         self._wait_for_id(LOGOUT_BUTTON_ID)
+        # Login redirects; let the new page finish loading before the next action.
+        self._wait_for_ui_idle()
 
     def logout(self):
         self._clear_notifications()
-        self._click_on_id(LOGOUT_BUTTON_ID)
+        self._wait_for_ui_idle()
+        # A native click on the admin menubar can be swallowed by menubar hover handling; JS runs the same onclick.
+        self._click_using_javascript(self._wait_for_clickable_id(LOGOUT_BUTTON_ID))
         self._wait_for_id(LOGIN_BUTTON_ID)

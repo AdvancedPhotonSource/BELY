@@ -25,6 +25,9 @@ GROWL_MESSAGE_CONTAINER = '//*[@id="messages_container"]/div/div'
 GROWL_MESSAGE_CONTAINER_2 = '//*[@id="messages_container"]/div[2]/div'
 GROWL_MESSAGE_CLOSE_BUTTON = GROWL_MESSAGE_CONTAINER + '/div[1]'
 GROWL_MESSAGE_XPATH = "//*[contains(@class, 'ui-growl-message')]"
+GROWL_ITEM_XPATH = '//*[@id="messages_container"]//*[contains(@class, "ui-growl-item-container")]'
+# Portal growls use life="7000"; if closing fails they still expire within this.
+GROWL_LIFE_TIMEOUT = 10
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 
@@ -95,6 +98,11 @@ class BelySeleniumModuleBase:
 
                 growl_container = next_growl
 
+        # Growls overlap the right end of the menubar (Logout); a fading one can swallow the next click.
+        self._wait_until(lambda driver: not any(
+            element.is_displayed() for element in driver.find_elements(By.XPATH, GROWL_ITEM_XPATH)),
+            timeout=GROWL_LIFE_TIMEOUT)
+
     def _wait_for_growl_containing(self, text):
         return self._wait_for_visible_xpath("%s[contains(., '%s')]" % (GROWL_MESSAGE_XPATH, text))
 
@@ -158,6 +166,7 @@ class BelySeleniumModuleBase:
 
     def _wait_for_ui_idle(self):
         # PF16's modal loadingDialog root covers the viewport, so clicks during a request are intercepted.
+        self._wait_for_page_load()
         self._wait_for_ajax_idle()
         self._wait_for_invisible_loading_dialog()
 
@@ -225,6 +234,11 @@ class BelySeleniumModuleBase:
             return False
 
         return WebDriverWait(self.driver, BelySeleniumModuleBase.WAIT_FOR_ELEMENT_TIMEOUT).until(xpath_enabled)
+
+    def _wait_for_page_load(self):
+        # After a redirect (e.g. login) clicks before onload race autoRun remote commands and get lost.
+        WebDriverWait(self.driver, BelySeleniumModuleBase.AJAX_IDLE_TIMEOUT).until(
+            lambda driver: driver.execute_script('return document.readyState') == 'complete')
 
     def _wait_for_ajax_idle(self):
         # Clicking while an update is in flight acts on DOM that the response is about to replace.
