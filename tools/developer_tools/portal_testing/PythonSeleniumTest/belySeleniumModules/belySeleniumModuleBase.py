@@ -131,6 +131,31 @@ class BelySeleniumModuleBase:
         input.send_keys(text)
         return input
 
+    def _set_ajax_input_value(self, id, text, event='keyup'):
+        """Fill an input whose keyup/blur handler re-renders it; send_keys/clear would type into a replaced element."""
+        for attempt in range(self.CLICK_RETRY_COUNT):
+            self._wait_for_ui_idle()
+            element = self._wait_for_visible_id(id)
+            self._fire_value(element, text, event)
+            self._wait_for_ui_idle()
+            try:
+                if self._find_by_id(id).get_attribute('value') == text:
+                    return
+            except StaleElementReferenceException:
+                pass
+        raise AssertionError('Input %s did not keep value %r' % (id, text))
+
+    def _fire_value(self, element, text, event='keyup'):
+        # For blur on a focused field, blur it for real: PF restores focus to re-rendered inputs, and a
+        # synthetic blur would leave focus there, so every update would blur and post again (endless queue).
+        self.driver.execute_script(
+            "const el = arguments[0], type = arguments[2];"
+            "el.value = arguments[1];"
+            "el.dispatchEvent(new Event('input', {bubbles: true}));"
+            "if (type === 'blur' && document.activeElement === el) { el.blur(); return; }"
+            "el.dispatchEvent(type.startsWith('key') ? new KeyboardEvent(type, {bubbles: true}) : new Event(type, {bubbles: true}));",
+            element, text, event)
+
     def _find_by_id(self, id):
         return self.driver.find_element(by=By.ID, value=id)
 
@@ -142,6 +167,17 @@ class BelySeleniumModuleBase:
 
     def _wait_for_xpath_and_click(self, xpath):
         self._wait_for_and_click(By.XPATH, xpath)
+
+    def _wait_for_id_and_js_click(self, id):
+        self._wait_for_and_js_click(By.ID, id)
+
+    def _wait_for_xpath_and_js_click(self, xpath):
+        self._wait_for_and_js_click(By.XPATH, xpath)
+
+    def _wait_for_and_js_click(self, by, identifier):
+        # After login, native clicks on PrimeFaces command buttons are sometimes lost without an error; JS runs the same onclick.
+        self._wait_for_ui_idle()
+        self._click_using_javascript(self._wait_for_clickable(by, identifier))
 
     def _wait_for_and_click(self, by, identifier):
         for attempt in range(self.CLICK_RETRY_COUNT):
@@ -270,7 +306,7 @@ class BelySeleniumModuleBase:
     def _read_data_table(self, table_client_id):
         """Rows of a p:dataTable as dicts keyed by header text."""
         header = self._wait_for_xpath('//*[@id="%s_head"]/tr' % table_client_id)
-        header_titles = [cell.text for cell in header.find_elements(by=By.TAG_NAME, value='th')]
+        header_titles = [self._column_title(cell) for cell in header.find_elements(by=By.TAG_NAME, value='th')]
 
         data = self._find_by_id('%s_data' % table_client_id)
         table_data = []
@@ -280,6 +316,12 @@ class BelySeleniumModuleBase:
             cells = row.find_elements(by=By.TAG_NAME, value='td')
             table_data.append({header_titles[i]: cell.text for i, cell in enumerate(cells) if i < len(header_titles)})
         return table_data
+
+    @staticmethod
+    def _column_title(header_cell):
+        # th also holds the resizer (&nbsp;) and filter widgets (select options), so read the title span.
+        titles = header_cell.find_elements(By.CSS_SELECTOR, '.ui-column-title')
+        return (titles[0] if titles else header_cell).text.strip()
 
     def _data_table_row_count(self, table_client_id):
         return len(self._read_data_table(table_client_id))
