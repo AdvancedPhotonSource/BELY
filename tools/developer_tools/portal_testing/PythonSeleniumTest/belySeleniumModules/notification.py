@@ -42,10 +42,16 @@ class NotificationConfiguration(BelySeleniumModuleBase):
     def edit_dialog_header(self):
         return self._find_by_xpath(EDIT_DIALOG_XPATH + '//span[contains(@class, "ui-dialog-title")]').text
 
-    def delete_configuration(self, name):
+    def config_row_xpath(self, name):
         table = self._wait_for_xpath(by_id_suffix('notificationConfigListDataTable'))
-        row_xpath = '//*[@id="%s_data"]/tr[td[normalize-space()="%s"]]' % (table.get_attribute('id'), name)
-        self._wait_for_xpath_and_js_click(row_xpath + '//a[contains(@class, "fa-trash")]')
+        return '//*[@id="%s_data"]/tr[td[normalize-space()="%s"]]' % (table.get_attribute('id'), name)
+
+    def send_test_notification(self, name):
+        self._wait_for_xpath_and_js_click(self.config_row_xpath(name) + '//a[contains(@class, "fa-paper-plane")]')
+        self._wait_for_ui_idle()
+
+    def delete_configuration(self, name):
+        self._wait_for_xpath_and_js_click(self.config_row_xpath(name) + '//a[contains(@class, "fa-trash")]')
         self._wait_for_xpath_and_js_click(by_id_suffix('notificationConfigDeleteButton'))
         self._wait_until(lambda driver: name not in self.config_names())
 

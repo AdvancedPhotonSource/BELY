@@ -49,7 +49,21 @@ BELY_TEST_HEADLESS=false pytest tests/test_portal.py    # watch it in a browser 
 ```
 
 MQTT tests are marked `mqtt`, change shared state and run serially (`pytest tests/ -m mqtt -p no:xdist`,
-or `sbin/bely_mqtt_test.sh`). They skip when `BELY_TEST_MQTT=false` or the broker is unreachable.
+or `sbin/bely_mqtt_test.sh` from the repository root, which runs the API MQTT tests first). They skip when
+`BELY_TEST_MQTT=false`, `paho-mqtt` is missing or the broker is unreachable. Broker settings: `BELY_TEST_MQTT_HOST`,
+`BELY_TEST_MQTT_PORT` (default `localhost:1883`), `BELY_TEST_MQTT_USERNAME`/`_PASSWORD`, `BELY_TEST_MQTT_TIMEOUT`.
+
+| Topic | Covered by |
+| --- | --- |
+| `bely/add`, `bely/update`, `bely/delete` | API `mqtt_test.py` (documents, entries) and UI document add |
+| `bely/logEntry/{Add,Update,Delete}` | API `mqtt_test.py`; UI add in `test_mqtt_logbook.py` |
+| `bely/logEntryReply/{Add,Update,Delete}` | API `mqtt_test.py` |
+| `bely/search` | API `mqtt_test.py` |
+| `bely/logReaction/{Add,Delete}` | UI only, `test_mqtt_logbook.py` (no REST route) |
+| `bely/notification/test` | UI only, `test_mqtt_logbook.py` (no REST route) |
+
+The notification test publishes a test event for a `mailto:` configuration of `logr`; a running
+`bely-mqtt-message-broker` with the apprise handler would try to send that mail.
 
 ### Environment
 
