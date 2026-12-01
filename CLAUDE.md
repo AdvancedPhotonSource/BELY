@@ -95,15 +95,23 @@ make deploy-web-service-dev
 ### Running Tests
 
 ```bash
-# Run full test suite (backs up DB, deploys test DB, runs tests, restores DB)
+# Full suite: optional DB backup, test DB, unit + API + Selenium (+ MQTT), optional restore
 make test
 
-# Manual API tests
-cd tools/developer_tools/python-client/
-pytest test/api_test.py
+# Portal JUnit tests (Maven, no portal needed): tools/developer_tools/code_testing/BelyPortalTest
+make test-unit
 
-# Test requirements
-pip install -r tools/developer_tools/python-client/test/requirements.txt
+# API tests against the running portal (test DB)
+cd tools/developer_tools/python-client/
+pip install -e packages/api && pip install -r test/requirements.txt
+pytest test/
+
+# Selenium GUI tests (see tools/developer_tools/portal_testing/PythonSeleniumTest/README.md)
+cd tools/developer_tools/portal_testing/PythonSeleniumTest
+pytest tests/ -n auto --dist loadfile --reruns 1 -m "not mqtt"
+
+# MQTT end-to-end tests (broker + bely/MQTT/resource configured; BELY_TEST_MQTT=false skips)
+make test-mqtt
 ```
 
 ### Python Web Service Development
