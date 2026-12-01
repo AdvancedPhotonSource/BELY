@@ -267,6 +267,35 @@ class Logbook(BelySeleniumModuleBase):
         # onblur posts the text and re-renders the textarea; clear()/send_keys would blur mid-way and lose input.
         self._set_ajax_input_value(ENTRY_TEXTAREA, text, event='blur')
 
+    def entry_dialog_text(self):
+        return self._wait_for_visible_id(ENTRY_TEXTAREA).get_attribute('value')
+
+    def add_entry_to_section(self, section_name, text):
+        """Add an entry with the Add Log Entry button that belongs to a section heading."""
+        button_xpath = ('//form[@id="%s"]//h2[normalize-space()="%s"]/following::button[.//span[normalize-space()="Add Log Entry"]][1]'
+                        % (VIEW_FORM, section_name))
+        self._wait_for_xpath_and_js_click(button_xpath)
+        self._wait_for_entry_dialog()
+        self.set_entry_text(text)
+        return self.save_entry_dialog()
+
+    def section_entry_ids(self, section_name):
+        section_xpath = ('//form[@id="%s"]//h2[normalize-space()="%s"]/following-sibling::div[contains(@class, "logbookSection")][1]'
+                         % (VIEW_FORM, section_name))
+        entries = self.driver.find_elements(By.XPATH, section_xpath + '//div[starts-with(@id, "log-")]')
+        return [int(e.get_attribute('id').split('-', 1)[1]) for e in entries]
+
+    def can_add_entries(self):
+        return bool(self.driver.find_elements(By.XPATH, button_with_text_xpath('Add Log Entry')))
+
+    def can_edit_entries(self):
+        return bool(self.driver.find_elements(By.CSS_SELECTOR, 'a.logEditButton'))
+
+    def document_actions_rendered(self):
+        """Edit/Delete are only rendered when the user may change the document."""
+        return [name for name in ('Edit', 'Delete')
+                if self.driver.find_elements(By.ID, '%s:logbookView%sButton' % (VIEW_FORM, name))]
+
     def save_entry_dialog(self, expect_new_entry=True):
         before = set(self.entry_ids())
         self._wait_for_id_and_js_click(ENTRY_SAVE_BUTTON)

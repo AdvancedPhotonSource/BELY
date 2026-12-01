@@ -13,7 +13,7 @@ from selenium import webdriver
 from selenium.common.exceptions import TimeoutException
 
 from belySeleniumModules import diagnosticWait
-from belySeleniumModules.config import HEADLESS, PORTAL_URL
+from belySeleniumModules.config import ADMIN_PASSWORD, ADMIN_USERNAME, HEADLESS, PORTAL_URL
 from belySeleniumModules.portal import Portal
 
 
@@ -24,6 +24,9 @@ class BelyPortalTestCase(unittest.TestCase):
     DOWNLOAD_TIMEOUT = 20
     # Most views need a session; tests of the anonymous portal set this to False.
     LOGIN_ON_SETUP = True
+    # Admin by default; user-flow tests log in as the normal user.
+    LOGIN_USERNAME = ADMIN_USERNAME
+    LOGIN_PASSWORD = ADMIN_PASSWORD
 
     def setUp(self):
         worker = os.getenv("PYTEST_XDIST_WORKER")
@@ -52,7 +55,7 @@ class BelyPortalTestCase(unittest.TestCase):
 
         self.portal = Portal(self.driver)
         if self.LOGIN_ON_SETUP:
-            self.portal.login()
+            self.portal.login(self.LOGIN_USERNAME, self.LOGIN_PASSWORD)
 
     def _callTestMethod(self, method):
         # Save screenshot/page source while the browser is still open (tearDown quits it).
