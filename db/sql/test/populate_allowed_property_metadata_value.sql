@@ -4,7 +4,6 @@
 --
 
 LOCK TABLES `allowed_property_metadata_value` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `allowed_property_metadata_value` DISABLE KEYS */;
-/*!40000 ALTER TABLE `allowed_property_metadata_value` ENABLE KEYS */;
+ALTER TABLE `allowed_property_metadata_value` DISABLE KEYS;
+ALTER TABLE `allowed_property_metadata_value` ENABLE KEYS;
 UNLOCK TABLES;

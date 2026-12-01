@@ -12,7 +12,7 @@ from belySeleniumModules import logbook
 from belySeleniumModules.logbook import Logbook
 from tests.base import BelyPortalTestCase
 
-# db/sql/test: 75 operations documents named test_doc_0..74, listed 25 per page.
+# db/sql/test: 76 operations documents (test_doc_0..74 and one earlier shift), listed 25 per page.
 OPS_FILTER_TEXT = 'test_doc_7'
 SANDBOX_DOCUMENT = 'Sample log document'
 

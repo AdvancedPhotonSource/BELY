@@ -4,6 +4,6 @@
 --
 
 LOCK TABLES `notification_provider_config_key` WRITE;
-/*!40000 ALTER TABLE `notification_provider_config_key` DISABLE KEYS */;
-/*!40000 ALTER TABLE `notification_provider_config_key` ENABLE KEYS */;
+ALTER TABLE `notification_provider_config_key` DISABLE KEYS;
+ALTER TABLE `notification_provider_config_key` ENABLE KEYS;
 UNLOCK TABLES;

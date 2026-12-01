@@ -9,6 +9,8 @@ Each test creates a uniquely named document and deletes it again.
 """
 import uuid
 
+from selenium.webdriver.common.by import By
+
 from belySeleniumModules import logbook
 from belySeleniumModules.logbook import Logbook
 from tests.base import BelyPortalTestCase
@@ -16,7 +18,8 @@ from tests.base import BelyPortalTestCase
 # db/sql/test: template item 1 has 4 log entries.
 COPY_TEMPLATE_NAME = 'Test Template Copy'
 COPY_TEMPLATE_ENTRY_COUNT = 4
-OPS_TEMPLATE_NAME = 'Operations Shift'
+OPS_SECTIONS = ['General', 'Machine Status', 'Operations', 'Problems', 'Notes', 'Carried Over Notes']
+OPS_CARRIED_OVER_TEXT = 'check vacuum gauge VG-1'
 
 
 class LogDocumentTest(BelyPortalTestCase):
@@ -65,13 +68,16 @@ class LogDocumentTest(BelyPortalTestCase):
         self.delete_created_document()
 
     def test_create_ops_shift(self):
-        # Create Shift requires an 'Operations Shift' template with 6 sections (ItemDomainLogbookController).
-        self.logbook.open_list(logbook.TEMPLATE_LIST)
-        if OPS_TEMPLATE_NAME not in self.logbook.list_names():
-            self.skipTest("test database has no '%s' template" % OPS_TEMPLATE_NAME)
+        # db/sql/test: template 'Operations Shift' (6 sections) and an earlier shift created from it.
+        # Create Shift needs the earlier shift: createOperationsItem() reads its sections before the null check.
         self.created_document_id, shift_name = self.logbook.create_ops_shift()
-        self.assertTrue(any(shift_name in heading for heading in self.logbook.document_headings()),
-                        msg='Shift %s not shown in %s' % (shift_name, self.logbook.document_headings()))
+        headings = self.logbook.document_headings()
+        self.assertTrue(any(shift_name in heading for heading in headings),
+                        msg='Shift %s not shown in %s' % (shift_name, headings))
+        for section in OPS_SECTIONS:
+            self.assertIn(section, headings)
+        # The last section is copied from the earlier shift.
+        self.assertIn(OPS_CARRIED_OVER_TEXT, self.logbook.driver.find_element(By.ID, 'logbookViewForm').text)
         self.delete_created_document()
 
     def test_add_section(self):

@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `system_log` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `system_log` DISABLE KEYS */;
+ALTER TABLE `system_log` DISABLE KEYS;
 INSERT INTO `system_log` VALUES
 (17,4),
 (18,4),
@@ -14,6 +13,18 @@ INSERT INTO `system_log` VALUES
 (23,4),
 (24,4),
 (25,4),
-(26,4);
-/*!40000 ALTER TABLE `system_log` ENABLE KEYS */;
+(26,4),
+(33,3),
+(34,4),
+(35,4),
+(36,4),
+(37,4),
+(38,4),
+(39,4),
+(40,4),
+(41,4),
+(43,3),
+(44,3),
+(45,4);
+ALTER TABLE `system_log` ENABLE KEYS;
 UNLOCK TABLES;

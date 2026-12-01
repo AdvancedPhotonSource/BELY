@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `entity_type` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `entity_type` DISABLE KEYS */;
+ALTER TABLE `entity_type` DISABLE KEYS;
 INSERT INTO `entity_type` VALUES
 (1,'Template','Template',NULL,'classification for template items',NULL,NULL,NULL,NULL,NULL,1),
 (2,'studies','Machine Studies',NULL,'.',NULL,NULL,NULL,NULL,1.00,0),
@@ -21,5 +20,5 @@ INSERT INTO `entity_type` VALUES
 (12,'aop-apps','Physics Applications','','',NULL,3,NULL,NULL,NULL,0),
 (13,'id','Insertion Devices','','',NULL,3,NULL,NULL,NULL,0),
 (14,'rf','RF','','',NULL,3,NULL,NULL,NULL,0);
-/*!40000 ALTER TABLE `entity_type` ENABLE KEYS */;
+ALTER TABLE `entity_type` ENABLE KEYS;
 UNLOCK TABLES;

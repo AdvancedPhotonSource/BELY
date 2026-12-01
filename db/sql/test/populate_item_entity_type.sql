@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `item_entity_type` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `item_entity_type` DISABLE KEYS */;
+ALTER TABLE `item_entity_type` DISABLE KEYS;
 INSERT INTO `item_entity_type` VALUES
 (1,1),
 (2,1),
@@ -86,6 +85,8 @@ INSERT INTO `item_entity_type` VALUES
 (77,4),
 (78,1),
 (82,5),
-(83,5);
-/*!40000 ALTER TABLE `item_entity_type` ENABLE KEYS */;
+(83,5),
+(84,1),
+(96,4);
+ALTER TABLE `item_entity_type` ENABLE KEYS;
 UNLOCK TABLES;
