@@ -6,8 +6,6 @@ See LICENSE file.
 
 Search page: documents and entries, quick search, advanced mode, no results. Read-only.
 """
-import pytest
-
 from selenium.webdriver.common.by import By
 
 from belySeleniumModules.search import SEARCH_VIEW, Search
@@ -61,11 +59,8 @@ class SearchFirstRequestTest(BelyPortalTestCase):
 
     LOGIN_ON_SETUP = False
 
-    @pytest.mark.xfail(reason='Pre-existing: search page without a search string as the first request of a session '
-                              '(bookmark/external link) fails with HTTP 500 (NPE, SearchController.getSearchOpts). '
-                              'Any earlier ajax request sets searchString to "" and hides it.',
-                       strict=False)
     def test_open_search_page_as_first_request(self):
+        # Regression: this returned HTTP 500 (NPE in SearchController.getSearchOpts) before the null check.
         # New session: no earlier page has submitted the menubar quick-search box.
         self.driver.delete_all_cookies()
         self.driver.get('%s/%s' % (self.PORTAL_URL, SEARCH_VIEW))

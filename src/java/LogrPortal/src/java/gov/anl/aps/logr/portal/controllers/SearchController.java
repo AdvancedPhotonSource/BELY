@@ -228,7 +228,9 @@ public class SearchController implements Serializable {
 
     public String getSearchOpts() {
         if (searchOpts == null) {
-            searchOpts = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+            // searchString is null when the page is the first request of a session (bookmark, external link).
+            String text = searchString != null ? searchString : "";
+            searchOpts = URLEncoder.encode(text, StandardCharsets.UTF_8);
             searchOpts = String.format("%s=%s", SEARCH_TEXT_URL_KEY, searchOpts);
         }
         return searchOpts;
