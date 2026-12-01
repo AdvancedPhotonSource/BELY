@@ -10,7 +10,8 @@
                      header="Destroy Configuration" 
                      styleClass="viewTransparentBackgroundDialog viewTransparentBackgroundDialog-alert">        
 
-        <p:commandButton value="Delete"
+        <p:commandButton id="notificationConfigDeleteButton"
+                         value="Delete"
                          action="#{notificationConfigurationController.destroy()}"
                          update="notificationConfigListDataTable,notificationConfigActionButtons"
                          onclick="PF('loadingDialog').show()"

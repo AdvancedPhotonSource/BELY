@@ -29,6 +29,24 @@ GROWL_ITEM_XPATH = '//*[@id="messages_container"]//*[contains(@class, "ui-growl-
 # Portal growls use life="7000"; if closing fails they still expire within this.
 GROWL_LIFE_TIMEOUT = 10
 
+# th holds the resizer (&nbsp;) and filter widgets, so titles come from .ui-column-title.
+READ_DATA_TABLE_SCRIPT = """
+const head = document.getElementById(arguments[0] + '_head');
+const data = document.getElementById(arguments[0] + '_data');
+if (!head || !data || !head.rows.length) { return null; }
+const titles = Array.from(head.rows[0].cells).map(th => {
+    const title = th.querySelector('.ui-column-title');
+    return (title ? title.innerText : th.innerText).trim();
+});
+return Array.from(data.rows)
+    .filter(tr => !tr.classList.contains('ui-datatable-empty-message'))
+    .map(tr => {
+        const row = {};
+        Array.from(tr.cells).forEach((td, i) => { if (i < titles.length) { row[titles[i]] = td.innerText.trim(); } });
+        return row;
+    });
+"""
+
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 
 
@@ -126,10 +144,9 @@ class BelySeleniumModuleBase:
         input.send_keys(text)
 
     def _replace_text_in_id(self, id, text):
-        input = self._wait_for_visible_id(id)
-        input.clear()
-        input.send_keys(text)
-        return input
+        # send_keys input is sometimes lost on these pages after login (like native clicks), so set the value in JS.
+        self._set_ajax_input_value(id, text, event='change')
+        return self._find_by_id(id)
 
     def _set_ajax_input_value(self, id, text, event='keyup'):
         """Fill an input whose keyup/blur handler re-renders it; send_keys/clear would type into a replaced element."""
@@ -305,17 +322,23 @@ class BelySeleniumModuleBase:
 
     def _read_data_table(self, table_client_id):
         """Rows of a p:dataTable as dicts keyed by header text."""
-        header = self._wait_for_xpath('//*[@id="%s_head"]/tr' % table_client_id)
-        header_titles = [self._column_title(cell) for cell in header.find_elements(by=By.TAG_NAME, value='th')]
+        # Re-read when an ajax update or p:poll (e.g. the sessions page) replaces the table mid-read.
+        for attempt in range(self.CLICK_RETRY_COUNT):
+            try:
+                return self._read_data_table_once(table_client_id)
+            except StaleElementReferenceException:
+                if attempt == self.CLICK_RETRY_COUNT - 1:
+                    raise
+                time.sleep(self.CLICK_RETRY_DELAY)
+                self._wait_for_ajax_idle()
 
-        data = self._find_by_id('%s_data' % table_client_id)
-        table_data = []
-        for row in data.find_elements(by=By.TAG_NAME, value='tr'):
-            if 'ui-datatable-empty-message' in (row.get_attribute('class') or ''):
-                continue
-            cells = row.find_elements(by=By.TAG_NAME, value='td')
-            table_data.append({header_titles[i]: cell.text for i, cell in enumerate(cells) if i < len(header_titles)})
-        return table_data
+    def _read_data_table_once(self, table_client_id):
+        self._wait_for_xpath('//*[@id="%s_head"]/tr' % table_client_id)
+        # One script call: a consistent snapshot even with p:poll, and far faster than per-cell WebDriver calls.
+        rows = self.driver.execute_script(READ_DATA_TABLE_SCRIPT, table_client_id)
+        if rows is None:
+            raise StaleElementReferenceException('Data table %s was replaced while reading' % table_client_id)
+        return rows
 
     @staticmethod
     def _column_title(header_cell):
@@ -328,7 +351,7 @@ class BelySeleniumModuleBase:
 
     def _export_list_to_xls(self, test, export_button_id, file_name):
         """List toolbar xls export (p:dataExporter); broke in CDB once on a POI mismatch."""
-        self._wait_for_id_and_click(export_button_id)
+        self._wait_for_id_and_js_click(export_button_id)
         test.verify_file_downloaded(file_name)
 
     # --- Panels, dialogs, uploads ----------------------------------------
@@ -351,3 +374,33 @@ class BelySeleniumModuleBase:
         # Class-based: PF16 changed the button bar position inside the fileUpload.
         self._click_using_javascript(self._wait_for_visible_xpath(
             container_xpath + '//button[contains(@class, "ui-fileupload-upload")]'))
+
+    # --- Misc -------------------------------------------------------------
+
+    def _first_displayed(self, xpath, wait=True):
+        def find(driver):
+            for element in driver.find_elements(By.XPATH, xpath):
+                try:
+                    if element.is_displayed():
+                        return element
+                except StaleElementReferenceException:
+                    continue
+            return None
+
+        if not wait:
+            return find(self.driver)
+        return self._wait_until(lambda driver: find(driver) or False)
+
+    def _select_one_menu(self, menu_id, label):
+        # The menu opens from its label (or trigger), not from the container.
+        self._wait_for_id_and_js_click(menu_id + '_label')
+        item_xpath = '//*[@id="%s_panel"]//li[@data-label="%s"]' % (menu_id, label)
+        self._wait_for_xpath_and_js_click(item_xpath)
+        self._wait_for_ui_idle()
+
+    def fetch_status(self, url):
+        """HTTP status of a portal URL fetched with the browser session (attachments, downloads)."""
+        return self.driver.execute_async_script(
+            "const done = arguments[arguments.length - 1];"
+            "fetch(arguments[0], {credentials: 'same-origin'}).then(r => done(r.status)).catch(e => done(String(e)));",
+            url)

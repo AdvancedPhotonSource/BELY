@@ -349,36 +349,6 @@ class Logbook(BelySeleniumModuleBase):
         self._click_using_javascript(self._wait_for_xpath(
             entry_footer_xpath(log_id) + '/a[contains(@id, "LogPdfDownload")]'))
 
-    # --- Helpers ----------------------------------------------------------
-
-    def _first_displayed(self, xpath, wait=True):
-        def find(driver):
-            for element in driver.find_elements(By.XPATH, xpath):
-                try:
-                    if element.is_displayed():
-                        return element
-                except StaleElementReferenceException:
-                    continue
-            return None
-
-        if not wait:
-            return find(self.driver)
-        return self._wait_until(lambda driver: find(driver) or False)
-
-    def _select_one_menu(self, menu_id, label):
-        # The menu opens from its label (or trigger), not from the container.
-        self._wait_for_id_and_js_click(menu_id + '_label')
-        item_xpath = '//*[@id="%s_panel"]//li[@data-label="%s"]' % (menu_id, label)
-        self._wait_for_xpath_and_js_click(item_xpath)
-        self._wait_for_ui_idle()
-
-    def fetch_status(self, url):
-        """HTTP status of a portal URL fetched with the browser session (attachments, downloads)."""
-        return self.driver.execute_async_script(
-            "const done = arguments[arguments.length - 1];"
-            "fetch(arguments[0], {credentials: 'same-origin'}).then(r => done(r.status)).catch(e => done(String(e)));",
-            url)
-
 
 def sample_file_contents(sample_file_name):
     with open(data_file_path(sample_file_name), 'rb') as sample_file:

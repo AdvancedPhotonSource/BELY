@@ -14,7 +14,7 @@ See LICENSE file.
     <ui:define name="pageTitle">: System Sessions</ui:define> 
 
     <ui:define name="middleCenter">
-        <h:form rendered="#{loginController.loggedInAsAdmin}"> 
+        <h:form id="systemSessionsForm" rendered="#{loginController.loggedInAsAdmin}"> 
             <div class="pageTitle">
                 <h1>System Sessions</h1>
             </div>
@@ -51,7 +51,8 @@ See LICENSE file.
             <br/>
             <br/>
 
-            <p:dataTable value="#{sessionController.allSessions}"
+            <p:dataTable id="systemSessionsDataTable"
+                         value="#{sessionController.allSessions}"
                          sortMode="single"
                          stripedRows="true"
                          resizableColumns="true"
