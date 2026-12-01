@@ -22,7 +22,8 @@
                     <p:panelGrid columns="2" styleClass="noBorderPanelGrid" >
 
                         <h:outputLabel value="Name*:" styleClass="outputLabelRequired"/>
-                        <p:inputText value="#{currentConfiguration.name}"
+                        <p:inputText id="notificationConfigName"
+                                     value="#{currentConfiguration.name}"
                                      placeholder="Work Email, Personal Teams"
                                      />
 
@@ -103,7 +104,8 @@
         </h:panelGroup>
 
         <f:facet name="footer">
-            <p:commandButton value="Save"
+            <p:commandButton id="notificationConfigSaveButton"
+                             value="Save"
                              action="#{notificationConfigurationController.save()}"
                              update="notificationConfigurationEditDialogContent,notificationConfigListDataTable,notificationConfigActionButtons"
                              oncomplete="if (args &amp;&amp; !args.validationFailed) PF('notificationConfigurationEditDialogWidget').hide()"

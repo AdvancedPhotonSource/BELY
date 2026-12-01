@@ -19,7 +19,8 @@ See LICENSE file.
     
     <ui:param name="logSettingObject" value="#{logController.settingObject}" />
     
-    <p:dataTable value="#{logController.filterViewListDataModelSystemLogs}"
+    <p:dataTable id="systemLogDataTable"
+                 value="#{logController.filterViewListDataModelSystemLogs}"
                  var="logObject"
                  emptyMessage="No log entries found."
                  rows="#{logSettingObject.displayNumberOfItemsPerPage}"

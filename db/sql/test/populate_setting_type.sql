@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `setting_type` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `setting_type` DISABLE KEYS */;
+ALTER TABLE `setting_type` DISABLE KEYS;
 INSERT INTO `setting_type` VALUES
 (1,'ItemDomainLogbook.List.Display.NumberOfItemsPerPage','Display specified number of items per page.','25'),
 (2,'ItemDomainLogbook.List.Display.Id','Display id.','false'),
@@ -232,5 +231,5 @@ INSERT INTO `setting_type` VALUES
 (18004,'UserGroup.List.FilterBy.Name','Filter for user group name.',NULL),
 (19000,'UserSetting.List.Display.NumberOfItemsPerPage','Display specified number of items per page.','25'),
 (20000,'ItemProject.System.ItemProjectId','Default item project to be used in the system',NULL);
-/*!40000 ALTER TABLE `setting_type` ENABLE KEYS */;
+ALTER TABLE `setting_type` ENABLE KEYS;
 UNLOCK TABLES;

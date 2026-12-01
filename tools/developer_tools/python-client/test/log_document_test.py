@@ -19,12 +19,14 @@ class LogDocumentFetchTests(BelyTestBase):
     def test_fetch_logbook_templates(self):
         templates = self.logbook_api.get_logbook_templates()
 
-        self.assertEqual(len(templates), 3)
+        # Test templates plus 'Operations Shift' (Create Shift needs it).
+        self.assertEqual(len(templates), 4)
 
     def test_fetch_logbook_documents(self):
         documents = self.logbook_api.get_log_documents(self.OPS_LOGBOOK_ID, limit=100)
 
-        self.assertEqual(len(documents), 75)
+        # test_doc_0..74 plus one earlier shift created from 'Operations Shift'.
+        self.assertEqual(len(documents), 76)
 
     def test_fetch_logbook_document_with_more_info(self):
         documents = self.logbook_api.get_log_documents(self.OPS_LOGBOOK_ID, limit=1)

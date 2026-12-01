@@ -46,6 +46,8 @@ help:
 	@echo "Testing:"
 	@echo "  test                  Run the full test suite (backs up DB, deploys test DB,"
 	@echo "                        runs tests, restores DB)"
+	@echo "  test-unit             Run the portal JUnit tests (Maven)"
+	@echo "  test-mqtt             Run the MQTT tests against the running portal and broker"
 	@echo "  test-plugins          Run plugin utility tests"
 	@echo ""
 	@echo "Release:"
@@ -91,7 +93,15 @@ test-db:
 	$(TOP)/sbin/cdb_create_db.sh logr $(TOP)/db/sql/test
 
 test:
-	$(TOP)/sbin/cdb_test.sh
+	$(TOP)/sbin/bely_test.sh
+
+# MQTT tests against the running portal and broker (no database changes).
+test-mqtt:
+	$(TOP)/sbin/bely_mqtt_test.sh
+
+# Portal JUnit tests (Maven); no portal or database needed.
+test-unit:
+	cd $(TOP)/tools/developer_tools/code_testing/BelyPortalTest && mvn test
 
 test-plugins:
 	cd $(TOP)/tools/developer_tools/logr_plugins && python -m pytest test/ -v

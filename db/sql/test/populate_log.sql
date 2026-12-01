@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `log` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `log` DISABLE KEYS */;
+ALTER TABLE `log` DISABLE KEYS;
 INSERT INTO `log` VALUES
 (10,'Sample Init Log','2024-08-23 09:19:40','2024-08-23 09:19:40',1,1,'2024-08-23 09:19:40',NULL,NULL,NULL),
 (13,'Per Entry Log','2024-08-23 09:20:17','2024-08-23 09:20:17',1,1,'2024-08-23 09:20:17',NULL,NULL,NULL),
@@ -27,6 +26,19 @@ INSERT INTO `log` VALUES
 (29,'Reply with reaction','2025-02-14 08:38:09','2025-02-14 08:38:09',1,1,'2025-02-14 08:38:09',NULL,27,NULL),
 (30,'Entry with reactions','2025-02-14 08:38:21','2025-02-14 08:38:21',1,1,'2025-02-14 08:38:21',NULL,NULL,NULL),
 (31,'Entry with reply','2025-02-14 08:38:46','2025-02-14 08:38:46',1,1,'2025-02-14 08:38:46',NULL,NULL,NULL),
-(32,'Reply','2025-02-14 08:39:01','2025-02-14 08:39:01',1,1,'2025-02-14 08:39:01',NULL,31,NULL);
-/*!40000 ALTER TABLE `log` ENABLE KEYS */;
+(32,'Reply','2025-02-14 08:39:01','2025-02-14 08:39:01',1,1,'2025-02-14 08:39:01',NULL,31,NULL),
+(33,'Authentication Succeeded: logr','2026-12-01 12:50:11','2026-12-01 12:50:11',1,1,NULL,NULL,NULL,NULL),
+(34,'User: logr | Created: Operations Shift [Item Id: 84]','2026-12-01 12:50:22','2026-12-01 12:50:22',1,1,NULL,NULL,NULL,NULL),
+(35,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(36,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(37,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(38,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(39,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(40,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 12:50:41','2026-12-01 12:50:41',1,1,NULL,NULL,NULL,NULL),
+(41,'User: logr | Created: Monday - January 1, 2024 [07:00 - 15:00] [Item Id: 96]','2026-12-01 12:50:59','2026-12-01 12:50:59',1,1,NULL,NULL,NULL,NULL),
+(42,'Carried over from the previous shift: check vacuum gauge VG-1.','2026-12-01 12:51:18','2026-12-01 12:51:18',1,1,'2026-12-01 12:51:18',NULL,NULL,NULL),
+(43,'Authentication Succeeded: logr','2026-12-01 13:10:07','2026-12-01 13:10:07',1,1,NULL,NULL,NULL,NULL),
+(44,'Authentication Succeeded: logr','2026-12-01 13:11:58','2026-12-01 13:11:58',1,1,NULL,NULL,NULL,NULL),
+(45,'User: logr | Updated: Operations Shift [Item Id: 84]','2026-12-01 13:12:14','2026-12-01 13:12:14',1,1,NULL,NULL,NULL,NULL);
+ALTER TABLE `log` ENABLE KEYS;
 UNLOCK TABLES;

@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `item` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `item` DISABLE KEYS */;
+ALTER TABLE `item` DISABLE KEYS;
 INSERT INTO `item` VALUES
 (1,1,'Test Template Copy',NULL,NULL,NULL,NULL),
 (2,1,'Test Template Per Entry',NULL,NULL,NULL,NULL),
@@ -89,6 +88,20 @@ INSERT INTO `item` VALUES
 (80,1,'Section 2',NULL,'','78',NULL),
 (81,1,'Section 3',NULL,'','78',NULL),
 (82,1,'Sample log document',NULL,'','',NULL),
-(83,1,'Log Document With Entries',NULL,'','',NULL);
-/*!40000 ALTER TABLE `item` ENABLE KEYS */;
+(83,1,'Log Document With Entries',NULL,'','',NULL),
+(84,1,'Operations Shift',NULL,NULL,NULL,NULL),
+(85,1,'General',NULL,'','84',NULL),
+(86,1,'Machine Status',NULL,'','84',NULL),
+(87,1,'Operations',NULL,'','84',NULL),
+(88,1,'Problems',NULL,'','84',NULL),
+(89,1,'Notes',NULL,'','84',NULL),
+(90,1,'Carried Over Notes',NULL,'','84',NULL),
+(91,1,'Problems',NULL,'','c7016d8538c94ecc8e46945182684561',NULL),
+(92,1,'Operations',NULL,'','c7016d8538c94ecc8e46945182684561',NULL),
+(93,1,'General',NULL,'','c7016d8538c94ecc8e46945182684561',NULL),
+(94,1,'Carried Over Notes',NULL,'','c7016d8538c94ecc8e46945182684561',NULL),
+(95,1,'Notes',NULL,'','c7016d8538c94ecc8e46945182684561',NULL),
+(96,1,'Monday - January 1, 2024 [07:00 - 15:00]',NULL,'','',NULL),
+(97,1,'Machine Status',NULL,'','c7016d8538c94ecc8e46945182684561',NULL);
+ALTER TABLE `item` ENABLE KEYS;
 UNLOCK TABLES;

@@ -8,7 +8,8 @@
 
     <h:panelGroup id="notificationConfigActionButtons">
         <div class="actionButton">
-            <p:commandButton value="Add Email Configuration"
+            <p:commandButton id="addEmailNotificationConfigButton"
+                             value="Add Email Configuration"
                              rendered="#{isEntityWriteable and !notificationConfigurationController.hasEmailConfiguration(userEntity)}"
                              action="#{notificationConfigurationController.prepareCreateEmailDialog(userEntity)}"
                              update="notificationConfigurationEditDialog notificationConfigAdvancedDialogContent"
@@ -18,7 +19,8 @@
                              immediate="true"
                              title="Quick setup with your email address"/>
 
-            <p:commandButton value="Add Configuration"
+            <p:commandButton id="addNotificationConfigButton"
+                             value="Add Configuration"
                              rendered="#{isEntityWriteable}"
                              action="#{notificationConfigurationController.prepareCreateDialog(userEntity)}"
                              update="notificationConfigurationEditDialog notificationConfigAdvancedDialogContent"

@@ -74,5 +74,5 @@ prints a reminder to upload the resulting `bely-api-env.txt` with the c2 tool.
 uv run pytest test/          # requires the portal running on localhost:8080
 ```
 
-`sbin/cdb_test.sh` (invoked by `make test`) regenerates the client and runs this as part of
+`sbin/bely_test.sh` (invoked by `make test`) regenerates the client and runs this as part of
 the full suite.

@@ -1,45 +1,101 @@
-# Getting Started
-```sh
-# To get started you will need a python env. You can use conda to create one. 
-conda create -n cdb-test
-conda install python
+# BELY Portal Selenium Tests
 
-# Install deps 
-pip install selenium 
-pip install pytest
+pytest + Selenium GUI tests for the BELY portal, ported from the ComponentDB framework
+(`ComponentDB/tools/developer_tools/portal_testing/PythonSeleniumTest`).
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `tests/base.py` | `BelyPortalTestCase`: starts Chrome, logs in, saves failure artifacts, download helpers |
+| `tests/conftest.py` | `mqtt` marker, per-test failure logs in `test-failures/` |
+| `tests/test_*.py` | Test modules, grouped by feature area |
+| `belySeleniumModules/belySeleniumModuleBase.py` | Shared page helpers: ajax/UI idle waits, clicks with retry, growls, data tables, uploads |
+| `belySeleniumModules/diagnosticWait.py` | `WebDriverWait` that explains timeouts and saves screenshot + page source |
+| `belySeleniumModules/config.py` | Portal URL, credentials and headless switch (environment overrides) |
+| `belySeleniumModules/<area>.py` | Page modules (portal, logbook, search, ...) |
+| `data/` | Upload fixtures (`AnlLogo.png`) |
+
+## Requirements
+
+- Python 3.10+
+- Chrome or Chromium (Selenium Manager downloads a matching driver on first start)
+- A running portal deployed from NetBeans, using the test database (`make test-db`, then restart Payara)
+
+Create the local Conda environment (git-ignored) and install the dependencies:
+
+```sh
+cd tools/developer_tools/portal_testing/PythonSeleniumTest
+conda create -p ./conda-env python=3.12
+conda activate ./conda-env
+python -m pip install -r requirements.txt
 ```
 
-You will also need a chrome driver. This process was automated when running `make test` from $LOGR_ROOT_DIR. 
+## Running
 
-It is currently broken but a link to one version is hardcoded which may or may not work. This should get fixed in the future. In the meantime if this link needs to be replaced, one can be found on [This Link](https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json). Find one with version closes to output of `google-chrome --version`. The architecture of `linux64`, the filename would end in `linux64/chrome-linux64.zip`.
+Full suite (backs up the DB, deploys the test DB, runs unit, API and GUI tests) from the repository root:
 
-
-# Running tests 
-A prerequisite to running the test is to run logr application, I recommend running it from netbeans this makes it easier to fix any issues. 
-
-The tests can be run using multiple methods:
-- CLI:
 ```sh
-cd $LOGR_ROOT_DIR 
+source setup.sh
 make test
 ```
-- IDE:
-Use your favorite IDE such as vscode to open up `$LOGR_ROOT_DIR/tools/developer_tools/portal_testing/PythonSeleniumTest/`. Running the `gui-test.py` would start up the test suite. 
-When using this method you may need to run `make test-db` from `$LOGR_ROOT_DIR` before running tests. 
 
-Also you may need to add `$LOGR_ROOT_DIR/tools/developer_tools/portal_testing/PythonSeleniumTest/support_bin` to enviornment path.
+Only the GUI tests, against an already running portal with the test database:
 
-# Updating test-db for additional sample data
+```sh
+cd tools/developer_tools/portal_testing/PythonSeleniumTest
+pytest tests/ -n auto --dist loadfile --reruns 1 --reruns-delay 1 -rR -m "not mqtt"
+BELY_TEST_HEADLESS=false pytest tests/test_portal.py    # watch it in a browser window
+```
+
+MQTT tests are marked `mqtt`, change shared state and run serially (`pytest tests/ -m mqtt -p no:xdist`,
+or `sbin/bely_mqtt_test.sh` from the repository root, which runs the API MQTT tests first). They skip when
+`BELY_TEST_MQTT=false`, `paho-mqtt` is missing or the broker is unreachable. Broker settings: `BELY_TEST_MQTT_HOST`,
+`BELY_TEST_MQTT_PORT` (default `localhost:1883`), `BELY_TEST_MQTT_USERNAME`/`_PASSWORD`, `BELY_TEST_MQTT_TIMEOUT`.
+
+| Topic | Covered by |
+| --- | --- |
+| `bely/add`, `bely/update`, `bely/delete` | API `mqtt_test.py` (documents, entries) and UI document add |
+| `bely/logEntry/{Add,Update,Delete}` | API `mqtt_test.py`; UI add in `test_mqtt_logbook.py` |
+| `bely/logEntryReply/{Add,Update,Delete}` | API `mqtt_test.py` |
+| `bely/search` | API `mqtt_test.py` |
+| `bely/logReaction/{Add,Delete}` | UI only, `test_mqtt_logbook.py` (no REST route) |
+| `bely/notification/test` | UI only, `test_mqtt_logbook.py` (no REST route) |
+
+The notification test publishes a test event for a `mailto:` configuration of `logr`; a running
+`bely-mqtt-message-broker` with the apprise handler would try to send that mail.
+
+### Environment
+
+| Variable | Default |
+| --- | --- |
+| `BELY_TEST_URL` | `http://localhost:8080/bely` |
+| `BELY_TEST_HEADLESS` | `true` |
+| `BELY_TEST_ADMIN_USERNAME` / `BELY_TEST_ADMIN_PASSWORD` | `logr` / `logr` |
+| `BELY_TEST_USER_USERNAME` / `BELY_TEST_USER_PASSWORD` | `user` / `user` |
+
+## Failure artifacts
+
+Failed (and rerun) tests write to `test-failures/` (git-ignored), named `<TestClass.test>-<timestamp>-…`:
+
+- `.log`: the pytest failure report (traceback plus captured stdout/stderr/log).
+- `.png` / `.html`: screenshot and page source captured when a wait times out or the test raises. The timeout
+  message also lists the current URL, visible growl/error messages, loading dialog state and browser console errors.
+
+## Writing tests
+
+- Put page interactions in a `belySeleniumModules/<area>.py` class extending `BelySeleniumModuleBase`; keep
+  assertions in `tests/`.
+- Use element ids. When a view lacks one, add an `id` attribute to the XHTML (no behaviour change).
+- Avoid PrimeFaces-internal DOM paths; match by class (e.g. `ui-fileupload-upload`) so tests survive PF upgrades.
+- Create uniquely named data (`uuid` suffix) and clean it up, so tests can run in parallel (`--dist loadfile`).
+
+## Updating the test database
+
 ```sh
 cd $LOGR_ROOT_DIR
 make test-db
-
-# Start up logr portal. 
-# Make the changes and add sample data 
-
+# Restart Payara, make the changes in the portal, then:
 make backup
 cp $LOGR_INSTALL_DIR/backup/logr/`date +%Y%m%d`/populate* $LOGR_ROOT_DIR/db/sql/test
 ```
-
-
-

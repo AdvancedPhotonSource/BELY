@@ -4,7 +4,6 @@
 --
 
 LOCK TABLES `resource_type` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `resource_type` DISABLE KEYS */;
-/*!40000 ALTER TABLE `resource_type` ENABLE KEYS */;
+ALTER TABLE `resource_type` DISABLE KEYS;
+ALTER TABLE `resource_type` ENABLE KEYS;
 UNLOCK TABLES;

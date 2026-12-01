@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `item_type` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `item_type` DISABLE KEYS */;
+ALTER TABLE `item_type` DISABLE KEYS;
 INSERT INTO `item_type` VALUES
 (1,'RF',NULL,1,NULL),
 (2,'Software',NULL,1,NULL),
@@ -19,5 +18,5 @@ INSERT INTO `item_type` VALUES
 (10,'Laser',NULL,1,NULL),
 (11,'Insertion Device',NULL,1,NULL),
 (12,'ITS',NULL,1,NULL);
-/*!40000 ALTER TABLE `item_type` ENABLE KEYS */;
+ALTER TABLE `item_type` ENABLE KEYS;
 UNLOCK TABLES;

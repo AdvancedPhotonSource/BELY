@@ -4,8 +4,7 @@
 --
 
 LOCK TABLES `allowed_entity_type_domain` WRITE;
-SET SESSION FOREIGN_KEY_CHECKS=0;
-/*!40000 ALTER TABLE `allowed_entity_type_domain` DISABLE KEYS */;
+ALTER TABLE `allowed_entity_type_domain` DISABLE KEYS;
 INSERT INTO `allowed_entity_type_domain` VALUES
 (1,1),
 (1,2),
@@ -21,5 +20,5 @@ INSERT INTO `allowed_entity_type_domain` VALUES
 (1,12),
 (1,13),
 (1,14);
-/*!40000 ALTER TABLE `allowed_entity_type_domain` ENABLE KEYS */;
+ALTER TABLE `allowed_entity_type_domain` ENABLE KEYS;
 UNLOCK TABLES;
