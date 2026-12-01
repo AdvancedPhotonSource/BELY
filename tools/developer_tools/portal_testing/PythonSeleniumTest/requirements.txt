@@ -1,0 +1,5 @@
+selenium>=4.20
+pytest>=8
+pytest-xdist
+pytest-rerunfailures
+paho-mqtt>=2
