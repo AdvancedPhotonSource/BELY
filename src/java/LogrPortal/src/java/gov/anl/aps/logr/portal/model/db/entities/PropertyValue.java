@@ -6,6 +6,7 @@ package gov.anl.aps.logr.portal.model.db.entities;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import gov.anl.aps.logr.common.utilities.ObjectUtility;
 import java.io.Serializable;
 import java.text.ParseException;
@@ -497,6 +498,8 @@ public class PropertyValue extends PropertyValueBase implements Serializable {
         this.targetValue = value;
     }
 
+    // Derived from the property type metadata; read-only for JSON (no setter).
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public List<PropertyValueMetadata> getPropertyValueMetadataList() {
         if (propertyValueMetadataList == null) {
             if (propertyType != null) {
