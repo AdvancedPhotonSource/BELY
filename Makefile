@@ -13,6 +13,7 @@ SUBDIRS = src
 .PHONY: db backup db-dev deploy-web-portal undeploy-web-portal
 .PHONY: db-dev backup-dev deploy-web-portal-dev undeploy-web-portal-dev
 .PHONY: prepare-release release-python-client
+.PHONY: mqtt-configuration configure-mqtt
 
 default:
 
@@ -36,6 +37,8 @@ help:
 	@echo ""
 	@echo "Build & Deploy:"
 	@echo "  configure-web-portal  Configure the web portal"
+	@echo "  mqtt-configuration    Create the MQTT configuration file (etc/mqtt.conf)"
+	@echo "  configure-mqtt        Deploy the MQTT connector (mqtt-rar) and connection pool"
 	@echo "  deploy-web-portal     Deploy the web portal"
 	@echo "  deploy-cdb-plugin     Deploy a BELY plugin"
 	@echo "  unconfigure-web-portal  Unconfigure the web portal"
@@ -112,6 +115,12 @@ backup:
 
 configure-web-portal: dist
 	$(TOP)/sbin/bely_configure_web_portal.sh
+
+mqtt-configuration:
+	$(TOP)/sbin/bely_create_mqtt_configuration.sh
+
+configure-mqtt:
+	$(TOP)/sbin/bely_configure_mqtt_service.sh
 
 deploy-cdb-plugin:
 	$(TOP)/tools/developer_tools/logr_plugins/deploy_plugin.py bely
