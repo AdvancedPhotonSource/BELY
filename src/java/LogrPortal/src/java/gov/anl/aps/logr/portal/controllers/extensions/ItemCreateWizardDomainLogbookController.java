@@ -8,8 +8,8 @@ import gov.anl.aps.logr.portal.controllers.ItemController;
 import gov.anl.aps.logr.portal.controllers.ItemDomainLogbookController;
 import gov.anl.aps.logr.portal.utilities.SessionUtility;
 import java.io.Serializable;
-import javax.enterprise.context.SessionScoped;
-import javax.inject.Named;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Named;
 import org.primefaces.event.FlowEvent;
 
 /**

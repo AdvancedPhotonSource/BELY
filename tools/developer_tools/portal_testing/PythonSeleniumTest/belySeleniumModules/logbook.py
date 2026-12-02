@@ -116,14 +116,15 @@ class Logbook(BelySeleniumModuleBase):
 
     def go_to_page(self, page_number):
         before = self.list_names()
-        page_xpath = ('//*[@id="%s_paginator_top"]//a[contains(@class, "ui-paginator-page") and normalize-space()="%d"]'
+        # PF15+ renders paginator pages as <button>, PF11 as <a>.
+        page_xpath = ('//*[@id="%s_paginator_top"]//*[contains(@class, "ui-paginator-page") and normalize-space()="%d"]'
                       % (LIST_TABLE, page_number))
         self._wait_for_xpath_and_js_click(page_xpath)
         self._wait_until(lambda driver: self._list_changed(before))
         return self.list_names()
 
     def active_page(self):
-        return self._find_by_xpath('//*[@id="%s_paginator_top"]//a[contains(@class, "ui-state-active")]'
+        return self._find_by_xpath('//*[@id="%s_paginator_top"]//*[contains(@class, "ui-paginator-page") and contains(@class, "ui-state-active")]'
                                    % LIST_TABLE).text.strip()
 
     def _list_changed(self, before):

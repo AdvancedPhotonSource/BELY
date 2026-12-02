@@ -33,13 +33,13 @@ backup_database=1
 case "$backup_response" in
     [Nn]*) backup_database=0 ;;
     *)
-        $MY_DIR/cdb_backup_db.sh
+        $MY_DIR/bely_backup_db.sh
         timestamp=`date +%Y%m%d`
         LOGR_BACKUP_DIR=$LOGR_INSTALL_DIR/backup/logr/$timestamp
         ;;
 esac
 
-yes $db_password | $MY_DIR/cdb_create_db.sh logr $LOGR_DIST_DIR/db/sql/test || exit 1
+yes $db_password | $MY_DIR/bely_create_db.sh logr $LOGR_DIST_DIR/db/sql/test || exit 1
 
 printf "\nRestart Payara so it uses the newly deployed test database, then press enter to continue..."
 read -r
@@ -78,7 +78,7 @@ if [[ $backup_database == 1 ]]; then
     read -r restore_response
     case "$restore_response" in
         [Nn]*) printf "The test database remains installed as logr.\n" ;;
-        *) yes $db_password | $MY_DIR/cdb_create_db.sh logr $LOGR_BACKUP_DIR ;;
+        *) yes $db_password | $MY_DIR/bely_create_db.sh logr $LOGR_BACKUP_DIR ;;
     esac
 else
     printf "\n\nBackup was skipped; the test database remains installed as logr.\n"

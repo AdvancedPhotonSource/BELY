@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:h="http://java.sun.com/jsf/html"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+                xmlns:c="jakarta.tags.core">
 
     <p:dialog id="notificationConfigurationEditDialog"
               header="#{currentConfiguration.isNewEntity() ? 'Add' : 'Edit'} Notification Configuration"
               widgetVar="notificationConfigurationEditDialogWidget"
-              styleClass="viewTransparentBackgroundDialog"
+              boxStyleClass="viewTransparentBackgroundDialog"
               modal="true"
               resizable="false">
 
@@ -19,7 +19,7 @@
         <h:panelGroup id="notificationConfigurationEditDialogContent" styleClass="leftAlignedText">
             <p:outputPanel rendered="#{currentConfiguration != null}">
                 <p:fieldset legend="General">
-                    <p:panelGrid columns="2" styleClass="noBorderPanelGrid" >
+                    <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid" >
 
                         <h:outputLabel value="Name*:" styleClass="outputLabelRequired"/>
                         <p:inputText id="notificationConfigName"
@@ -50,7 +50,7 @@
                                              styleClass="ui-button-flat"
                                              title="View provider setup instructions"/>
                         </p>
-                        <p:panelGrid columns="2" styleClass="fullWidthInput" >
+                        <p:panelGrid layout="tabular" columns="2" styleClass="fullWidthInput" >
                             <h:outputLabel value="Notification URL*:" styleClass="outputLabelRequired"/>
                             <p:inputText
                                 value="#{currentConfiguration.notificationEndpoint}"
@@ -80,7 +80,7 @@
                 <p:fieldset legend="Notification Preferences" >
                     <p:outputLabel value="Select which events trigger notifications to this destination:"/>
 
-                    <p:panelGrid columns="2" styleClass="noBorderPanelGrid" >
+                    <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid" >
                         <c:forEach items="#{notificationConfigurationController.availableHandlerConfigKeys}"
                                    var="handlerKey">
                             <p:selectBooleanCheckbox
@@ -108,7 +108,7 @@
                              value="Save"
                              action="#{notificationConfigurationController.save()}"
                              update="notificationConfigurationEditDialogContent,notificationConfigListDataTable,notificationConfigActionButtons"
-                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('notificationConfigurationEditDialogWidget').hide()"
+                             oncomplete="if (args) { if (!args.validationFailed) PF('notificationConfigurationEditDialogWidget').hide(); }"
                              icon="fa fa-save"
                              />
 
@@ -131,7 +131,7 @@
               resizable="false">
         <h:panelGroup id="notificationConfigAdvancedDialogContent">
             <p:outputPanel rendered="#{notificationConfigurationController.current != null}">
-                <p:panelGrid columns="2" styleClass="noBorderPanelGrid">
+                <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid">
                     <h:outputLabel value="Notification Provider*:" styleClass="outputLabelRequired"/>
                     <p:selectOneMenu value="#{notificationConfigurationController.current.notificationProvider}"
                                      converter="notificationProviderConverter">

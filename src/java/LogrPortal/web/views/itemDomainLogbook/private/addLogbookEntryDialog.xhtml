@@ -5,15 +5,15 @@ See LICENSE file.
 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html">
 
     <p:dialog id="#{entityTypeName}LogbookLogAddDialog"
               widgetVar="#{entityTypeName}LogbookLogAddDialogWidget" 
               header="Add Log Entry" 
-              styleClass="viewTransparentBackgroundDialog logEntryDialog"
+              boxStyleClass="viewTransparentBackgroundDialog logEntryDialog"
               closable="false"
               maximizable="true"
               modal="true">
@@ -29,7 +29,7 @@ See LICENSE file.
                 </h3>
             </ui:fragment>
 
-            <p:panelGrid id="logEntryPanelGrid" rendered="#{logObject != null}" >
+            <p:panelGrid layout="tabular" columns="0" id="logEntryPanelGrid" rendered="#{logObject != null}" >
 
                 <p:row rendered="#{saveConflict}">
                     <p:column>
@@ -131,9 +131,9 @@ See LICENSE file.
                               widgetVar="logEntryClipboardAttachmentFileUploadWidget"    
                               oncomplete="completePastedImage()"                              
                               mode="simple"
-                              auto="true"
-                              fileLimit="1"                              
-                              fileLimitMessage="Only one attachment can be added per upload."/>
+                              auto="true">
+                    <p:validateFile fileLimit="1"/>
+                </p:fileUpload>
 
                 <h:outputText id="lastFileReference" value="#{logAttachmentUploadBean.lastFileReference}" /> 
             </p:outputPanel>

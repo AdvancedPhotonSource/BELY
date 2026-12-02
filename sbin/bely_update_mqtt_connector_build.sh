@@ -24,8 +24,8 @@ fi
 . ${BELY_ENV_FILE} > /dev/null
 
 # Constants
-CONNECTOR_URL=https://github.com/payara/Cloud-Connectors/archive/refs/tags/0.8.0.tar.gz
-TARGET_FILE_NAME=mqtt-rar-0.8.0.rar
+CONNECTOR_URL=https://github.com/payara/Cloud-Connectors/archive/refs/tags/1.0.0.tar.gz
+TARGET_FILE_NAME=mqtt-rar-1.0.0.rar
 TARGET_FILE_PATH=MQTT/MQTTRAR/target
 DEST_DIR="${BELY_ROOT_DIR}/src/lib"    
 

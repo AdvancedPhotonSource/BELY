@@ -5,11 +5,11 @@ See LICENSE file.
 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:f="http://java.sun.com/jsf/core"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui"
                 template="../item/private/templates/itemViewTemplate.xhtml"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:h="jakarta.faces.html">
 
     <ui:param name="entityController" value="#{itemDomainLogbookController}" />        
 
@@ -99,7 +99,7 @@ See LICENSE file.
                                  onclick="prepareCreateLogbookSection()"/>
 
 
-                <p:dataTable value="#{itemObject.itemElementDisplayList}"
+                <p:dataTable lazy="false" value="#{itemObject.itemElementDisplayList}"
                              var="itemElementObject">
                     <p:column headerText="Name">
                         #{itemElementObject.containedItem.name}
@@ -140,19 +140,19 @@ See LICENSE file.
             <p:tooltip for="toggleTimestamp" value="Click to show/hide the timestamp on each log entry." /> 
         </p:commandButton>
         
-        <p:selectBooleanButton value="#{itemDomainLogbookController.reversedLogs}" 
+        <!-- PF16 input renderers drop non-SelectItem children, so the remote command and tooltip are siblings. -->
+        <p:remoteCommand name="reversedLogsToggled"
+                         update="@this"
+                         action="#{itemDomainLogbookController.viewForCurrentEntity()}"/>
+        <p:tooltip for="reversedLogsToggleButton"> 
+            Toggle log order, oldest -> newest (default, off) and newest -> oldest.
+        </p:tooltip>
+        <p:selectBooleanButton id="reversedLogsToggleButton"
+                               value="#{itemDomainLogbookController.reversedLogs}" 
                                style="float: right"
                                onIcon="pi pi-sort-amount-up"
                                offIcon="pi pi-sort-amount-down" 
-                               onchange="reversedLogsToggled()"> 
-            <p:tooltip for="@parent"> 
-                Toggle log order, oldest -> newest (default, off) and newest -> oldest.
-            </p:tooltip>
-            
-            <p:remoteCommand name="reversedLogsToggled"
-                             update="@this"
-                             action="#{itemDomainLogbookController.viewForCurrentEntity()}"/>
-        </p:selectBooleanButton>
+                               onchange="reversedLogsToggled()"/>
 
         <p:panel header="Log Entries" 
                  id="#{entityTypeName}ViewLogEntriesPanel"

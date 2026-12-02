@@ -5,7 +5,7 @@
 package gov.anl.aps.logr.portal.utilities;
 
 import com.vladsch.flexmark.html.renderer.ResolvedLink;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import com.vladsch.flexmark.ast.Image;
 import com.vladsch.flexmark.ast.Link;
 import com.vladsch.flexmark.html.renderer.*;

@@ -40,13 +40,12 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Java 11 until the Payara 7 / JDK 25 upgrade (Phase U). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.0</version>
                 <configuration>
-                    <release>11</release>
+                    <release>25</release>
                     <compilerArgs>
                         <!-- Annotation processors in the portal jars are not needed for tests. -->
                         <arg>-proc:none</arg>
@@ -68,12 +67,26 @@
             <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
-        <!-- javax.xml.bind left the JDK in Java 11; Payara provides it at runtime. -->
+        <!-- Jakarta EE 11 APIs; provided by Payara 7 at runtime. -->
         <dependency>
-            <groupId>javax.xml.bind</groupId>
-            <artifactId>jaxb-api</artifactId>
-            <version>2.3.1</version>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
+            <version>11.0.0</version>
             <scope>provided</scope>
+        </dependency>
+        <!-- JacksonFeature (CdbRestService); Payara 7 ships Jersey 4. -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>4.0.2</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>SparseBitSet</artifactId>
+            <version>1.3</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/SparseBitSet-1.3.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -105,24 +118,38 @@
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>commons-collections4</artifactId>
-            <version>4.2</version>
+            <artifactId>commons-codec</artifactId>
+            <version>1.20.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/commons-collections4-4.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/commons-codec-1.20.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>4.5.0</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/commons-collections4-4.5.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>commons-compress</artifactId>
-            <version>1.18</version>
+            <version>1.28.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/commons-compress-1.18.jar</systemPath>
+            <systemPath>${portal.lib.dir}/commons-compress-1.28.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.21.0</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/commons-io-2.21.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>3.11</version>
+            <version>3.18.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/commons-lang3-3.11.jar</systemPath>
+            <systemPath>${portal.lib.dir}/commons-lang3-3.18.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -130,6 +157,20 @@
             <version>1.2</version>
             <scope>system</scope>
             <systemPath>${portal.lib.dir}/commons-logging-1.2.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>commons-math3</artifactId>
+            <version>3.6.1</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/commons-math3-3.6.1.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>curvesapi</artifactId>
+            <version>1.08</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/curvesapi-1.08.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -144,13 +185,6 @@
             <version>3.3.1</version>
             <scope>system</scope>
             <systemPath>${portal.lib.dir}/dm-base-3.3.1.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>ejb-api</artifactId>
-            <version>3.0</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/ejb-api-3.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -281,100 +315,58 @@
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>jackson-annotations</artifactId>
-            <version>2.11.2</version>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-annotations-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-annotations-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>2.11.2</version>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-core-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-core-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.11.2</version>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-databind-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-databind-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
-            <version>2.11.2</version>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-dataformat-yaml-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-dataformat-yaml-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
-            <version>2.11.3</version>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-datatype-jsr310-2.11.3.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-datatype-jsr310-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>jackson-jaxrs-base</artifactId>
-            <version>2.11.2</version>
+            <artifactId>jackson-jakarta-rs-base</artifactId>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-jaxrs-base-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-jakarta-rs-base-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>jackson-jaxrs-json-provider</artifactId>
-            <version>2.11.2</version>
+            <artifactId>jackson-jakarta-rs-json-provider</artifactId>
+            <version>2.19.4</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jackson-jaxrs-json-provider-2.11.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jackson-jakarta-rs-json-provider-2.19.4.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>jakarta.resource-api</artifactId>
-            <version>2.1.0</version>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jakarta.resource-api-2.1.0.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>javaee-web-api</artifactId>
-            <version>8.0.1</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/javaee-web-api-8.0.1.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>javax.faces-api</artifactId>
-            <version>2.1</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/javax.faces-api-2.1.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>javax.inject</artifactId>
-            <version>1</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/javax.inject-1.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>javax.servlet-api</artifactId>
-            <version>4.0.1</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/javax.servlet-api-4.0.1.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>javax.xml.soap-api</artifactId>
-            <version>1.4.0</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/javax.xml.soap-api-1.4.0.jar</systemPath>
-        </dependency>
-        <dependency>
-            <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>jersey-media-json-jackson</artifactId>
-            <version>2.28</version>
-            <scope>system</scope>
-            <systemPath>${portal.lib.dir}/jersey-media-json-jackson-2.28.jar</systemPath>
+            <systemPath>${portal.lib.dir}/jaxb-api-2.3.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -393,16 +385,23 @@
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>log4j-api</artifactId>
-            <version>2.25.3</version>
+            <version>2.26.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/log4j-api-2.25.3.jar</systemPath>
+            <systemPath>${portal.lib.dir}/log4j-api-2.26.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>log4j-core</artifactId>
-            <version>2.25.3</version>
+            <version>2.26.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/log4j-core-2.25.3.jar</systemPath>
+            <systemPath>${portal.lib.dir}/log4j-core-2.26.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>gov.anl.aps.logr.lib</groupId>
+            <artifactId>log4j-slf4j-impl</artifactId>
+            <version>2.26.0</version>
+            <scope>system</scope>
+            <systemPath>${portal.lib.dir}/log4j-slf4j-impl-2.26.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -428,9 +427,9 @@
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>omnifaces</artifactId>
-            <version>3.10.1</version>
+            <version>5.5.7</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/omnifaces-3.10.1.jar</systemPath>
+            <systemPath>${portal.lib.dir}/omnifaces-5.5.7.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -456,37 +455,37 @@
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>poi</artifactId>
-            <version>4.0.1</version>
+            <version>5.5.1</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/poi-4.0.1.jar</systemPath>
+            <systemPath>${portal.lib.dir}/poi-5.5.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>poi-ooxml</artifactId>
-            <version>4.0.1</version>
+            <version>5.5.1</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/poi-ooxml-4.0.1.jar</systemPath>
+            <systemPath>${portal.lib.dir}/poi-ooxml-5.5.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>poi-ooxml-schemas</artifactId>
-            <version>4.0.1</version>
+            <artifactId>poi-ooxml-lite</artifactId>
+            <version>5.5.1</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/poi-ooxml-schemas-4.0.1.jar</systemPath>
+            <systemPath>${portal.lib.dir}/poi-ooxml-lite-5.5.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>primefaces</artifactId>
-            <version>11.0.0</version>
+            <version>16.0.2</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/primefaces-11.0.0.jar</systemPath>
+            <systemPath>${portal.lib.dir}/primefaces-16.0.2.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>primefaces-extensions</artifactId>
-            <version>11.0.0</version>
+            <version>16.0.2</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/primefaces-extensions-11.0.0.jar</systemPath>
+            <systemPath>${portal.lib.dir}/primefaces-extensions-16.0.2.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
@@ -498,51 +497,51 @@
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>snakeyaml</artifactId>
-            <version>1.24</version>
+            <version>2.6</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/snakeyaml-1.24.jar</systemPath>
+            <systemPath>${portal.lib.dir}/snakeyaml-2.6.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>swagger-annotations</artifactId>
-            <version>2.2.44</version>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <version>2.2.52</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/swagger-annotations-2.2.44.jar</systemPath>
+            <systemPath>${portal.lib.dir}/swagger-annotations-jakarta-2.2.52.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>swagger-core</artifactId>
-            <version>2.2.44</version>
+            <artifactId>swagger-core-jakarta</artifactId>
+            <version>2.2.52</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/swagger-core-2.2.44.jar</systemPath>
+            <systemPath>${portal.lib.dir}/swagger-core-jakarta-2.2.52.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>swagger-integration</artifactId>
-            <version>2.2.44</version>
+            <artifactId>swagger-integration-jakarta</artifactId>
+            <version>2.2.52</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/swagger-integration-2.2.44.jar</systemPath>
+            <systemPath>${portal.lib.dir}/swagger-integration-jakarta-2.2.52.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>swagger-jaxrs2</artifactId>
-            <version>2.2.44</version>
+            <artifactId>swagger-jaxrs2-jakarta</artifactId>
+            <version>2.2.52</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/swagger-jaxrs2-2.2.44.jar</systemPath>
+            <systemPath>${portal.lib.dir}/swagger-jaxrs2-jakarta-2.2.52.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
-            <artifactId>swagger-models</artifactId>
-            <version>2.2.44</version>
+            <artifactId>swagger-models-jakarta</artifactId>
+            <version>2.2.52</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/swagger-models-2.2.44.jar</systemPath>
+            <systemPath>${portal.lib.dir}/swagger-models-jakarta-2.2.52.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>
             <artifactId>xmlbeans</artifactId>
-            <version>3.0.2</version>
+            <version>5.3.0</version>
             <scope>system</scope>
-            <systemPath>${portal.lib.dir}/xmlbeans-3.0.2.jar</systemPath>
+            <systemPath>${portal.lib.dir}/xmlbeans-5.3.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>gov.anl.aps.logr.lib</groupId>

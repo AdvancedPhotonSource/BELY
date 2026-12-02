@@ -6,12 +6,12 @@ See LICENSE file.
 <!DOCTYPE html
     PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml" 
-                xmlns:ui="http://java.sun.com/jsf/facelets" 
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="jakarta.faces.facelets" 
+                xmlns:f="jakarta.faces.core"
                 template="../templates/homeViewTemplate.xhtml"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+                xmlns:h="jakarta.faces.html"
+                xmlns:c="jakarta.tags.core">
 
     <f:metadata>        
         <f:viewAction action="#{loginController.preRenderLogin()}" />
@@ -40,7 +40,7 @@ See LICENSE file.
             <ui:param name="homeHasContents"
                       value="#{homeObjectList.size() > 0}"/>
 
-            <p:panelGrid columns="#{homeObjectList.size()}" styleClass="homePageDataScroller"
+            <p:panelGrid layout="tabular" columns="#{homeObjectList.size()}" styleClass="homePageDataScroller"
                          rendered="#{homeHasContents}">
 
                 <c:forEach items="#{homeObjectList}"
@@ -77,7 +77,7 @@ See LICENSE file.
                                           value="#{itemDomainLogbookController.getLogbookHomeListByType(homeChild, 6)}" /> 
 
                                 <p:tab title="#{childType.availableLongDisplayName}">                                    
-                                    <p:dataScroller value="#{logbooks}" 
+                                    <p:dataScroller lazy="false" value="#{logbooks}" 
                                                     var="logItem" 
                                                     styleClass="logDataScroller">
 
@@ -96,7 +96,7 @@ See LICENSE file.
                                 </p:tab>
                             </p:accordionPanel>
 
-                            <p:dataScroller value="#{logbookList}" 
+                            <p:dataScroller lazy="false" value="#{logbookList}" 
                                             var="logItem" 
                                             styleClass="logDataScroller"
                                             rendered="#{noTypeChildren}">

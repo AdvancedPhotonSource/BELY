@@ -6,10 +6,10 @@ package gov.anl.aps.logr.portal.model.db.beans;
 
 import gov.anl.aps.logr.portal.model.db.entities.Attachment;
 import java.util.List;
-import javax.ejb.Stateless;
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
-import javax.persistence.PersistenceContext;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.PersistenceContext;
 
 /**
  *
@@ -30,10 +30,15 @@ public class AttachmentFacade extends CdbEntityFacade<Attachment> {
         super(Attachment.class);
     }
 
-    public Attachment findByName(String name) throws NoResultException {
-        return (Attachment) em.createNamedQuery("Attachment.findByName")
-                .setParameter("name", name)
-                .getSingleResult();
+    public Attachment findByName(String name) {
+        try {
+            return (Attachment) em.createNamedQuery("Attachment.findByName")
+                    .setParameter("name", name)
+                    .getSingleResult();
+        } catch (NoResultException ex) {
+            // Return null so the EJB container doesn't log a system exception for a missing attachment.
+            return null;
+        }
     }
 
 }

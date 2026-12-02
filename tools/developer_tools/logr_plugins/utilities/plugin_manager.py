@@ -3,21 +3,15 @@
 Copyright (c) UChicago Argonne, LLC. All rights reserved.
 See LICENSE file.
 """
-from .plugin_python_parser import PluginPythonParser
+import os
+import sys
 
-try:
-    # attempt to import unique package of cdb python web service to ensure loaded environment
-    import cdb.cdb_web_service
-except:
-    import os, sys
+if 'LOGR_ROOT_DIR' not in os.environ or 'LOGR_INSTALL_DIR' not in os.environ:
     directory = os.path.dirname(__file__)
     fullPath = os.path.abspath(directory + "/../../../..")
     print("Environment not loaded. Please run `source %s/setup.sh` before running this script." % (
     fullPath), file=sys.stderr)
     exit(1)
-
-import os
-import sys
 
 from .plugin_java_parser import PluginJavaParser
 from .plugin_xhtml_parser import PluginXhtmlParser
@@ -27,10 +21,8 @@ from .objects.cdb_plugin import CdbPlugin
 LOGR_INSTALL_DIRECTORY = os.environ['LOGR_INSTALL_DIR']
 LOGR_DIST_DIRECTORY = os.environ['LOGR_ROOT_DIR']
 
-LOGR_PYTHON_WEB_SERVICE_PATH = 'src/python/cdb'
 LOGR_XHTML_PLUGIN_PATH = CdbPlugin.get_xhtml_plugin_path(LOGR_DIST_DIRECTORY)
 LOGR_JAVA_PLUGIN_PATH = CdbPlugin.get_java_plugin_path(LOGR_DIST_DIRECTORY)
-LOGR_PYTHON_PLUGIN_PATH = CdbPlugin.get_python_plugin_path(LOGR_DIST_DIRECTORY)
 
 LOGR_INSTALL_PLUGIN_DIRECTORY = '%s/plugins' % LOGR_INSTALL_DIRECTORY
 LOGR_DIST_PLUGIN_DIRECTORY = '%s/tools/developer_tools/logr_plugins/plugins' % LOGR_DIST_DIRECTORY
@@ -42,7 +34,6 @@ class PluginManager():
     def __init__(self, LOGR_db_name='cdb', use_default_storage_directory=False):
         print('Using XHTML Dist Path %s' % LOGR_XHTML_PLUGIN_PATH)
         print('Using JAVA Dist Path %s' % LOGR_JAVA_PLUGIN_PATH)
-        print('Using Python Dist Path %s' % LOGR_PYTHON_PLUGIN_PATH)
         self.plugins = []
         if use_default_storage_directory:
             self.plugin_storage_directory = LOGR_DIST_PLUGIN_DIRECTORY
@@ -52,7 +43,6 @@ class PluginManager():
 
         self.LOGR_plugin_configuration_storage = "%s-%s" % (LOGR_PLUGIN_CONFIGURATION_STORAGE_DIR_BASE, LOGR_db_name)
         self.java_parser = PluginJavaParser(self.LOGR_plugin_configuration_storage)
-        self.python_parser = PluginPythonParser(self.LOGR_plugin_configuration_storage)
         self.xhtml_parser = PluginXhtmlParser(LOGR_XHTML_PLUGIN_PATH)
 
     def __select_stored_plugin_directory(self):
@@ -159,8 +149,6 @@ class PluginManager():
             os.mkdir(LOGR_JAVA_PLUGIN_PATH)
         if not os.path.exists(LOGR_XHTML_PLUGIN_PATH):
             os.makedirs(LOGR_XHTML_PLUGIN_PATH)
-        if not os.path.exists(LOGR_PYTHON_PLUGIN_PATH):
-            os.makedirs(LOGR_PYTHON_PLUGIN_PATH)
         if not os.path.exists(self.LOGR_plugin_configuration_storage):
             os.makedirs(self.LOGR_plugin_configuration_storage)
 
@@ -178,7 +166,6 @@ class PluginManager():
         if update_configuration:
             # Update Configuration files
             self.java_parser.update_required_configuration_for_plugins(self.plugins)
-            self.python_parser.update_required_configuration_for_plugins(self.plugins)
 
         # Update xhtml generated file.
         xhtml_pages = self.xhtml_parser.generate_xhtml_files_contents(self.plugins)
@@ -189,16 +176,6 @@ class PluginManager():
             xhtml_file = open(file_path, 'w')
             xhtml_file.write(contents)
             xhtml_file.close()
-
-        if os.path.exists(LOGR_PYTHON_PLUGIN_PATH):
-            # Create a __init__.py file for all python plugins.
-            init_file_path = "%s/%s" % (LOGR_PYTHON_PLUGIN_PATH, '__init__.py')
-            with open(init_file_path, 'w') as init_file:
-                init_file.write("#!/usr/bin/env python3\n")
-                init_file.write("\"\"\"\n")
-                init_file.write("Copyright (c) UChicago Argonne, LLC. All rights reserved.\n")
-                init_file.write("See LICENSE file.\n")
-                init_file.write("\"\"\"")
 
     @staticmethod
     def __get_directories_in_path(path, skip_hidden = True):
@@ -225,11 +202,9 @@ class PluginManager():
         self.plugins = []
         xhtml_dirs = self.__get_directories_in_path(LOGR_XHTML_PLUGIN_PATH)
         java_dirs = self.__get_directories_in_path(LOGR_JAVA_PLUGIN_PATH)
-        python_dirs = self.__get_directories_in_path(LOGR_PYTHON_PLUGIN_PATH)
 
         plugin_names = xhtml_dirs
         plugin_names = self.__append_unique_names(plugin_names, java_dirs)
-        plugin_names = self.__append_unique_names(plugin_names, python_dirs)
 
         # Get saved plugins
         saved_is_plugin_names = self.__get_directories_in_path(self.plugin_storage_directory)
@@ -251,36 +226,31 @@ class PluginManager():
             header_after = '*' * width_after
             header_before = '*' * width_before
 
-        listItemFormat = '*%4s - %-' + str(width - 36) + 's %-6s %-6s %-12s*'
+        listItemFormat = '*%4s - %-' + str(width - 29) + 's %-6s %-12s*'
 
         print('\nSaved plugins are located in plug-in directory: %s' % self.plugin_storage_directory)
-        print('for xhtml, java, python (s = stored d=deployed)')
+        print('for xhtml, java (s = stored d=deployed)')
 
         print("\n%s %s %s" % (header_before, title, header_after))
-        print(listItemFormat % ('#', 'Plugin Name', 'Xhtml', 'Java', 'Python'))
+        print(listItemFormat % ('#', 'Plugin Name', 'Xhtml', 'Java'))
         column_header_seperator = '-' * (width-2)
         print('*%s*' % (column_header_seperator))
         for i in range(0, len(selection_list)):
             plugin = selection_list[i]
             xhtml = ''
             java = ''
-            python = ''
-            if plugin.has_python():
-                python = 's'
             if plugin.has_java():
                 java = 's'
             if plugin.has_xhtml():
                 xhtml = 's'
 
-            if plugin.has_deployed_python():
-                python += 'd'
             if plugin.has_deployed_java():
                 java += 'd'
             if plugin.has_deployed_xhtml():
                 xhtml += 'd'
 
 
-            print(listItemFormat % (str(i), plugin.plugin_name, xhtml, java, python))
+            print(listItemFormat % (str(i), plugin.plugin_name, xhtml, java))
         print('*' * width)
 
 if __name__ == '__main__':

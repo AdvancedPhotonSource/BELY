@@ -5,11 +5,11 @@ See LICENSE file.
 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:pe="http://primefaces.org/ui/extensions"
-                xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:f="http://xmlns.jcp.org/jsf/core"> 
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"> 
 
     <ui:param name="logModified" value="#{logObject.modifiedEntry}"/>                
     <div id="log-#{logObject.id}">                   
@@ -87,7 +87,7 @@ See LICENSE file.
             <p:overlayPanel for="logReactionCommandLink" dynamic="true">
                 <ui:param name="groupReactionList"
                           value="#{itemDomainLogbookController.getGroupedReactions(logObject)}"/>                     
-                <p:dataScroller value="#{groupReactionList}"
+                <p:dataScroller lazy="false" value="#{groupReactionList}"
                                 var="groupedReaction"> 
                     <ui:param name="reaction"
                               value="#{groupedReaction.reaction}"/>    

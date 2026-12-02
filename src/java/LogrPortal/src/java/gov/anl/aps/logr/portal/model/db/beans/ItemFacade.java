@@ -7,7 +7,7 @@ package gov.anl.aps.logr.portal.model.db.beans;
 import gov.anl.aps.logr.portal.constants.ItemDomainName;
 import gov.anl.aps.logr.portal.model.db.entities.Item;
 import gov.anl.aps.logr.portal.utilities.SessionUtility;
-import javax.ejb.Stateless;
+import jakarta.ejb.Stateless;
 
 /**
  *

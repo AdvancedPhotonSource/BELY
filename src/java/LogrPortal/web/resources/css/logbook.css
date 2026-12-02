@@ -113,19 +113,19 @@ html, body {
 }
 
 /* Maximized: let the editor and preview grow with the dialog. */
-.logEntryDialog.ui-dialog-maximized .ui-panelgrid,
-.logEntryDialog.ui-dialog-maximized .logEntryEditTabView,
-.logEntryDialog.ui-dialog-maximized .logEntryEditTabView .ui-tabs-panels,
-.logEntryDialog.ui-dialog-maximized .logEntryEditTabView .ui-tabs-panel {
+.ui-dialog-maximized > .logEntryDialog .ui-panelgrid,
+.ui-dialog-maximized > .logEntryDialog .logEntryEditTabView,
+.ui-dialog-maximized > .logEntryDialog .logEntryEditTabView .ui-tabs-panels,
+.ui-dialog-maximized > .logEntryDialog .logEntryEditTabView .ui-tabs-panel {
     width: 100%;
 }
 
-.logEntryDialog.ui-dialog-maximized .logEntryEditTabView .ui-tabs-panel {
+.ui-dialog-maximized > .logEntryDialog .logEntryEditTabView .ui-tabs-panel {
     height: calc(100vh - 300px);
 }
 
-.logEntryDialog.ui-dialog-maximized .logEntryDialogEntryValue,
-.logEntryDialog.ui-dialog-maximized .logEntryPreviewContainer {
+.ui-dialog-maximized > .logEntryDialog .logEntryDialogEntryValue,
+.ui-dialog-maximized > .logEntryDialog .logEntryPreviewContainer {
     width: 100%;
     height: 100%;
 }
