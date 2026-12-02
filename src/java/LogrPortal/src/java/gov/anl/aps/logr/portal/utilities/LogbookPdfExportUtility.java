@@ -4,6 +4,7 @@
  */
 package gov.anl.aps.logr.portal.utilities;
 
+import com.openhtmltopdf.util.XRLog;
 import com.vladsch.flexmark.pdf.converter.PdfConverterExtension;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import gov.anl.aps.logr.portal.model.db.entities.EntityInfo;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.logging.Level;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -21,6 +23,13 @@ import org.primefaces.model.StreamedContent;
 public final class LogbookPdfExportUtility {
 
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM/dd/yyyy hh:mm a");
+
+    static {
+        // openhtmltopdf writes INFO to stderr, which Payara logs as SEVERE; keep warnings only.
+        for (String loggerName : XRLog.listRegisteredLoggers()) {
+            XRLog.setLevel(loggerName, Level.WARNING);
+        }
+    }
 
     private LogbookPdfExportUtility() {
     }

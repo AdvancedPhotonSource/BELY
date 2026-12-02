@@ -30,10 +30,15 @@ public class AttachmentFacade extends CdbEntityFacade<Attachment> {
         super(Attachment.class);
     }
 
-    public Attachment findByName(String name) throws NoResultException {
-        return (Attachment) em.createNamedQuery("Attachment.findByName")
-                .setParameter("name", name)
-                .getSingleResult();
+    public Attachment findByName(String name) {
+        try {
+            return (Attachment) em.createNamedQuery("Attachment.findByName")
+                    .setParameter("name", name)
+                    .getSingleResult();
+        } catch (NoResultException ex) {
+            // Return null so the EJB container doesn't log a system exception for a missing attachment.
+            return null;
+        }
     }
 
 }
