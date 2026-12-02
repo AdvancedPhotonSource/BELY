@@ -28,8 +28,10 @@ class DialogTest(BelyPortalTestCase):
         return [m for m in self.driver.find_elements(By.XPATH, MASK_XPATH) if m.is_displayed()]
 
     def assert_inside_viewport(self, element):
+        # PF16: the dialog id is on a full-viewport layer; the visible dialog is its .ui-dialog-box child.
         rect = self.driver.execute_script(
-            'const r = arguments[0].getBoundingClientRect();'
+            'const box = arguments[0].querySelector(":scope > .ui-dialog-box") || arguments[0];'
+            'const r = box.getBoundingClientRect();'
             'return {left: r.left, top: r.top, right: r.right, bottom: r.bottom,'
             ' width: r.width, height: r.height, vw: window.innerWidth, vh: window.innerHeight};', element)
         self.assertGreater(rect['width'], 0)
@@ -53,5 +55,9 @@ class DialogTest(BelyPortalTestCase):
         dialog = self.logbook._wait_for_visible_id('%s:logbookListCustomizeDisplayDialog' % LIST_FORM)
         self.assert_inside_viewport(dialog)
         self.assertFalse(self.visible_masks(), msg='Non-modal customize dialog shows a mask')
+        # The full-viewport layer must let clicks through to the page (portal.css, CDB c67bcb84b).
+        self.assertEqual(self.driver.execute_script(
+            'return getComputedStyle(arguments[0]).pointerEvents;', dialog), 'none',
+            msg='Non-modal dialog layer blocks clicks on the page')
         self.logbook._wait_for_id_and_js_click('%s:logbookListCustomizeDisplayDialogDone2Button' % LIST_FORM)
         self.logbook._wait_for_invisible_by_id('%s:logbookListCustomizeDisplayDialog' % LIST_FORM)
