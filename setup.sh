@@ -58,6 +58,12 @@ fi
 LOGR_HOST_ARCH=$(uname -sm | tr -s '[:upper:][:blank:]' '[:lower:][\-]')
 LOGR_SHORT_HOSTNAME=`hostname -s`
 
+# Per-deployment Payara admin password file (read by the support installer and asadmin --passwordfile).
+# Kept out of ~/.gfclient so deployments sharing a home don't clash; to share a Payara domain with CDB, point both at one file.
+if [ -z $CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE ]; then
+    export CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE=$LOGR_INSTALL_DIR/etc/glassfish.admin.$LOGR_SHORT_HOSTNAME.passwd
+fi
+
 # Check support setup
 if [ -z $LOGR_SUPPORT_DIR ]; then
     export LOGR_SUPPORT_DIR=$LOGR_INSTALL_DIR/support-$LOGR_SHORT_HOSTNAME
@@ -71,6 +77,10 @@ if [ ! -d $LOGR_SUPPORT_DIR ]; then
     #unset LOGR_SUPPORT_DIR
 else
     export LOGR_GLASSFISH_DIR=$LOGR_SUPPORT_DIR/payara/$LOGR_HOST_ARCH
+    # Pin asadmin to the support JDK; another java on PATH (e.g. conda's) breaks Payara.
+    if [ -d $LOGR_SUPPORT_DIR/java/$LOGR_HOST_ARCH ]; then
+        export AS_JAVA=$LOGR_SUPPORT_DIR/java/$LOGR_HOST_ARCH
+    fi
 fi
 
 # Add to path only if directory exists.

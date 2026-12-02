@@ -66,7 +66,7 @@ fi
 BELY_HOST_ARCH=$(uname -sm | tr -s '[:upper:][:blank:]' '[:lower:][\-]')
 GLASSFISH_DIR=$LOGR_SUPPORT_DIR/payara/$BELY_HOST_ARCH
 
-ASADMIN_CMD=$GLASSFISH_DIR/bin/asadmin
+. $LOGR_ROOT_DIR/sbin/bely_asadmin_env.sh
 
 # MQTT Configuration defaults
 MQTT_HOST=${MQTT_HOST:=localhost}

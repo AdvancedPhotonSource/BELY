@@ -53,7 +53,7 @@ LOGR_WAR_FILE=$LOGR_CONTEXT_ROOT.war
 JAVA_HOME=$LOGR_SUPPORT_DIR/java/$LOGR_HOST_ARCH
 
 export AS_JAVA=$JAVA_HOME
-ASADMIN_CMD=$GLASSFISH_DIR/bin/asadmin
+. $LOGR_ROOT_DIR/sbin/bely_asadmin_env.sh
 
 # remove war file from autodeploy directory
 $ASADMIN_CMD undeploy $LOGR_CONTEXT_ROOT

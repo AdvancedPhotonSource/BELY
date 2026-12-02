@@ -17,9 +17,11 @@ execute() {
     eval "$@"
 }
 
-echo "Creating new CDB support directory $LOGR_SUPPORT_DIR."
+. $MY_DIR/bely_support_copy.sh
+
+echo "Creating new BELY support directory $LOGR_SUPPORT_DIR."
 cd `dirname $LOGR_SUPPORT_DIR`
-execute cp -R $LOGR_ROOT_DIR/support/* $LOGR_SUPPORT_DIR
+bely_copy_support
 
 cd $LOGR_SUPPORT_DIR
 execute $LOGR_SUPPORT_DIR/bin/install_netbeans.sh

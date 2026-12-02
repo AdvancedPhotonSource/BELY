@@ -36,6 +36,11 @@ DERBY_DIR=$LOGR_SUPPORT_DIR/payara/$LOGR_HOST_ARCH/javadb/bin
 
 LOGR_DAEMON_NAME=glassfish
 LOGR_DAEMON_CONTROL_CMD=$GLASSFISH_DIR/bin/asadmin
+# start/stop-domain run locally without login; status commands need the admin password file.
+LOGR_DAEMON_STATUS_CONTROL_CMD=$LOGR_DAEMON_CONTROL_CMD
+if [ -f "$CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE" ]; then
+    LOGR_DAEMON_STATUS_CONTROL_CMD="$LOGR_DAEMON_CONTROL_CMD --user admin --passwordfile $CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE"
+fi
 LOGR_DOMAIN_NAME=production
 LOGR_DAEMON_START_ARGS="start-domain $LOGR_DOMAIN_NAME"
 LOGR_DAEMON_STOP_ARGS="stop-domain $LOGR_DOMAIN_NAME"
@@ -73,11 +78,11 @@ status() {
     # Check if we're a privileged user
     if [ `id -u` = 0 -a ${LOGR_USER} != "root" ]; then
         for cmd in ${LOGR_DAEMON_STATUS_CMDS}; do
-            su -m -c "${LOGR_DAEMON_CONTROL_CMD} ${cmd}" ${LOGR_USER}
+            su -m -c "${LOGR_DAEMON_STATUS_CONTROL_CMD} ${cmd}" ${LOGR_USER}
         done
     else
         for cmd in ${LOGR_DAEMON_STATUS_CMDS}; do
-            ${LOGR_DAEMON_CONTROL_CMD} ${cmd}
+            ${LOGR_DAEMON_STATUS_CONTROL_CMD} ${cmd}
         done
     fi
 }

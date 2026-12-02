@@ -51,6 +51,8 @@ LOGR_DIST_DIR=$LOGR_ROOT_DIR/src/java/LogrPortal/dist
 LOGR_BUILD_WAR_FILE=LogrPortal.war
 LOGR_WAR_FILE=$LOGR_CONTEXT_ROOT.war
 JAVA_HOME=$LOGR_SUPPORT_DIR/java/$LOGR_HOST_ARCH
+# Check admin credentials before the slow WAR repackaging.
+. $LOGR_ROOT_DIR/sbin/bely_asadmin_env.sh
 LOGR_WEB_SERVICE_HOST=`hostname -f`
 LOGR_DATE=`date +%Y.%m.%d`
 
@@ -141,7 +143,6 @@ done
 jar cf ../$LOGR_WAR_FILE *
 
 export AS_JAVA=$JAVA_HOME
-ASADMIN_CMD=$GLASSFISH_DIR/bin/asadmin
 
 echo "Attempting to undeploy application"
 $ASADMIN_CMD undeploy $LOGR_CONTEXT_ROOT
