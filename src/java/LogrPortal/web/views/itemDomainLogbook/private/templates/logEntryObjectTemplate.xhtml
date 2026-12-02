@@ -87,7 +87,7 @@ See LICENSE file.
             <p:overlayPanel for="logReactionCommandLink" dynamic="true">
                 <ui:param name="groupReactionList"
                           value="#{itemDomainLogbookController.getGroupedReactions(logObject)}"/>                     
-                <p:dataScroller value="#{groupReactionList}"
+                <p:dataScroller lazy="false" value="#{groupReactionList}"
                                 var="groupedReaction"> 
                     <ui:param name="reaction"
                               value="#{groupedReaction.reaction}"/>    

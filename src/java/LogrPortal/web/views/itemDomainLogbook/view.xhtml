@@ -99,7 +99,7 @@ See LICENSE file.
                                  onclick="prepareCreateLogbookSection()"/>
 
 
-                <p:dataTable value="#{itemObject.itemElementDisplayList}"
+                <p:dataTable lazy="false" value="#{itemObject.itemElementDisplayList}"
                              var="itemElementObject">
                     <p:column headerText="Name">
                         #{itemElementObject.containedItem.name}

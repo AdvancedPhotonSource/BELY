@@ -22,7 +22,7 @@ See LICENSE file.
 
         <h2>Log Entries</h2>
 
-        <p:dataTable id="#{itemDomainController.entityTypeName}LogsSearchDataTable" 
+        <p:dataTable lazy="false" id="#{itemDomainController.entityTypeName}LogsSearchDataTable" 
                      var="searchResultObject" 
                      value="#{itemDomainLogbookController.logResults}" 
                      sortMode="single"

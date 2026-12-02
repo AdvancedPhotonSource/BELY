@@ -35,7 +35,7 @@ See LICENSE file.
         </ui:fragment>                      
 
         <ui:fragment rendered="#{itemObject.logList.size() !=0}">
-            <p:dataScroller value="#{itemObject[logListName]}" var="logObject" styleClass="logDataScroller">                
+            <p:dataScroller lazy="false" value="#{itemObject[logListName]}" var="logObject" styleClass="logDataScroller">                
                 <ui:decorate template="templates/logEntryObjectTemplate.xhtml">
                     <ui:define name="additionalLogEntryFooter">
                         <p:commandLink styleClass="logAction-left fa fa-link-icon fa-mail-reply"
@@ -62,7 +62,7 @@ See LICENSE file.
                         <p:panel widgetVar="#{logObject.id}logEntryRepliesWidget"
                                  toggleable="true"                
                                  rendered="#{hasReplies}">
-                            <p:dataScroller value="#{logObject[childLogListName]}" var="childLog" styleClass="logDataScroller">
+                            <p:dataScroller lazy="false" value="#{logObject[childLogListName]}" var="childLog" styleClass="logDataScroller">
                                 <ui:decorate template="templates/logEntryObjectTemplate.xhtml">
                                     <ui:param name="logObject" value="#{childLog}"/> 
                                     <ui:define name="additionalLogEntryFooter"/>

@@ -18,7 +18,7 @@ See LICENSE file.
               modal="true">
         <p:outputPanel id="entityTypeReorderPanel">            
             <p:outputPanel rendered="#{entityTypeController.sortableEntityTypeList != null}">
-                <p:dataTable value="#{entityTypeController.sortableEntityTypeList}"
+                <p:dataTable lazy="false" value="#{entityTypeController.sortableEntityTypeList}"
                              var="entityType"
                              draggableRows="true">
                  
