@@ -13,7 +13,7 @@ See LICENSE file.
     <ui:param name="nameEditable"
               value="#{nameEditable != null ? nameEditable : false}" />
 
-    <p:panelGrid  columns="2" rendered="#{entityType != null}">
+    <p:panelGrid layout="tabular"  columns="2" rendered="#{entityType != null}">
         <h:outputLabel for="editName#{viewName}" value="Name" />
         <p:inputText id="editName#{viewName}" value="#{entityType.name}" disabled="#{!nameEditable}">
             <p:ajax event="valueChange" process="@this" update="@this" /> 

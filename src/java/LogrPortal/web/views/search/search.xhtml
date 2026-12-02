@@ -47,7 +47,7 @@ See LICENSE file.
 
                     <ui:param name="searchSettings" value="#{searchController.searchSettings}" /> 
                     <ui:param name="advancedMode" value="#{searchSettings.advancedSearch}" /> 
-                    <p:panelGrid columns="6" styleClass="editEntityDetails">
+                    <p:panelGrid layout="tabular" columns="6" styleClass="editEntityDetails">
                         <h:outputLabel for="searchString" value="Search String" styleClass="entityDataLabel"/>
                         <p:outputPanel>
                             <h:inputText id="searchString" value="#{searchController.searchString}" title="Search String" styleClass="entityDataText"/>

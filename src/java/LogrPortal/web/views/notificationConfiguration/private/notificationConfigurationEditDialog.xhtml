@@ -19,7 +19,7 @@
         <h:panelGroup id="notificationConfigurationEditDialogContent" styleClass="leftAlignedText">
             <p:outputPanel rendered="#{currentConfiguration != null}">
                 <p:fieldset legend="General">
-                    <p:panelGrid columns="2" styleClass="noBorderPanelGrid" >
+                    <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid" >
 
                         <h:outputLabel value="Name*:" styleClass="outputLabelRequired"/>
                         <p:inputText id="notificationConfigName"
@@ -50,7 +50,7 @@
                                              styleClass="ui-button-flat"
                                              title="View provider setup instructions"/>
                         </p>
-                        <p:panelGrid columns="2" styleClass="fullWidthInput" >
+                        <p:panelGrid layout="tabular" columns="2" styleClass="fullWidthInput" >
                             <h:outputLabel value="Notification URL*:" styleClass="outputLabelRequired"/>
                             <p:inputText
                                 value="#{currentConfiguration.notificationEndpoint}"
@@ -80,7 +80,7 @@
                 <p:fieldset legend="Notification Preferences" >
                     <p:outputLabel value="Select which events trigger notifications to this destination:"/>
 
-                    <p:panelGrid columns="2" styleClass="noBorderPanelGrid" >
+                    <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid" >
                         <c:forEach items="#{notificationConfigurationController.availableHandlerConfigKeys}"
                                    var="handlerKey">
                             <p:selectBooleanCheckbox
@@ -131,7 +131,7 @@
               resizable="false">
         <h:panelGroup id="notificationConfigAdvancedDialogContent">
             <p:outputPanel rendered="#{notificationConfigurationController.current != null}">
-                <p:panelGrid columns="2" styleClass="noBorderPanelGrid">
+                <p:panelGrid layout="tabular" columns="2" styleClass="noBorderPanelGrid">
                     <h:outputLabel value="Notification Provider*:" styleClass="outputLabelRequired"/>
                     <p:selectOneMenu value="#{notificationConfigurationController.current.notificationProvider}"
                                      converter="notificationProviderConverter">

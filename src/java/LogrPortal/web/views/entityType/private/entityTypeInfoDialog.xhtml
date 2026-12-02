@@ -19,7 +19,7 @@ See LICENSE file.
         <p:outputPanel id="entityTypeInfoPanel">
             <ui:param name="entityType" value="#{entityTypeController.selectedEntityType.data}"/>
 
-            <p:panelGrid  columns="2" columnClasses="label,value" rendered="#{entityTypeController.selectedEntityType != null}">
+            <p:panelGrid layout="tabular"  columns="2" columnClasses="label,value" rendered="#{entityTypeController.selectedEntityType != null}">
                 <h:outputLabel for="id" value="Id" />
                 <h:outputText id="id" value="#{entityType.id}"/>
                 
