@@ -179,4 +179,4 @@ echo '*********************************************************'
 echo "Saving configuration to: $deployConfigFile"
 echo -e $configContents > $deployConfigFile
 
-$LOGR_ROOT_DIR/sbin/cdb_create_configuration_openssl.sh
+$LOGR_ROOT_DIR/sbin/bely_create_configuration_openssl.sh

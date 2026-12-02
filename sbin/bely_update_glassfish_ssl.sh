@@ -14,16 +14,16 @@
 
 CALL_DIR=`pwd`
 MY_DIR=`dirname $0` && cd $MY_DIR && MY_DIR=`pwd`
-if [ -z "${CDB_ROOT_DIR}" ]; then
-    CDB_ROOT_DIR=$MY_DIR/..
+if [ -z "${LOGR_ROOT_DIR}" ]; then
+    LOGR_ROOT_DIR=$MY_DIR/..
 fi
 cd $CALL_DIR
-CDB_ENV_FILE=${CDB_ROOT_DIR}/setup.sh
-if [ ! -f ${CDB_ENV_FILE} ]; then
-    echo "Environment file ${CDB_ENV_FILE} does not exist."
+LOGR_ENV_FILE=${LOGR_ROOT_DIR}/setup.sh
+if [ ! -f ${LOGR_ENV_FILE} ]; then
+    echo "Environment file ${LOGR_ENV_FILE} does not exist."
     exit 2
 fi
-. ${CDB_ENV_FILE} > /dev/null
+. ${LOGR_ENV_FILE} > /dev/null
 
 if [ ! -z "$1" ]; then
     KEY_FILE=$1
@@ -48,8 +48,8 @@ if [ -z $masterPassword ]; then
     exit 2
 fi
 
-CDB_DOMAIN_NAME=production
-GLASSFISH_KEYSTORE_PATH=$CDB_GLASSFISH_DIR/glassfish/domains/$CDB_DOMAIN_NAME/config/keystore.jks
+LOGR_DOMAIN_NAME=production
+GLASSFISH_KEYSTORE_PATH=$LOGR_GLASSFISH_DIR/glassfish/domains/$LOGR_DOMAIN_NAME/config/keystore.jks
 
 # Test entered password
 failed=0
@@ -76,13 +76,13 @@ keytool -importkeystore \
 -destkeystore $GLASSFISH_KEYSTORE_PATH \
 -deststorepass $masterPassword
 
-asadmin start-domain $CDB_DOMAIN_NAME
+asadmin start-domain $LOGR_DOMAIN_NAME
 
 asadmin set configs.config.server-config.network-config.protocols.protocol.http-listener-2.ssl.cert-nickname=$SSL_ALIAS
 
 # Restart
-asadmin stop-domain $CDB_DOMAIN_NAME
-asadmin start-domain $CDB_DOMAIN_NAME
+asadmin stop-domain $LOGR_DOMAIN_NAME
+asadmin start-domain $LOGR_DOMAIN_NAME
 
 echo "Removing keystore: $PKCS12_CERT_STORE"
 rm $PKCS12_CERT_STORE 

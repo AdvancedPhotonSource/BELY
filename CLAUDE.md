@@ -80,16 +80,11 @@ ant dist
 # Deploy to Payara (from project root)
 make deploy-web-portal
 
-# Deploy web service
-make deploy-web-service
-
 # Undeploy
 make undeploy-web-portal
-make undeploy-web-service
 
 # Development deployment variants
 make deploy-web-portal-dev
-make deploy-web-service-dev
 ```
 
 ### Running Tests

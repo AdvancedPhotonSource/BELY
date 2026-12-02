@@ -63,7 +63,7 @@ For detailed development instructions please refer to our [developers guide](htt
 
     # Prepare Dev DB
     # mysql could be installed as part of support by running 'make support-mysql'
-    # - Afterwards run `./etc/init.d/cdb-mysql start`
+    # - Afterwards run `./etc/init.d/bely-mysqld start`
     # if you have mysql installed and started run...
     make clean-db
 

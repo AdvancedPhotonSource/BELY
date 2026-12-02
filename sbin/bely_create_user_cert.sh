@@ -5,18 +5,18 @@
 
 
 # Set root/run directories
-if [ -z $CDB_ROOT_DIR ]; then
+if [ -z $LOGR_ROOT_DIR ]; then
     cd $sbindir/..
-    export CDB_ROOT_DIR=`pwd`
+    export LOGR_ROOT_DIR=`pwd`
 fi
-if [ -z $CDB_INSTALL_DIR ]; then
-    cd $CDB_ROOT_DIR/..
-    export CDB_INSTALL_DIR=`pwd`
+if [ -z $LOGR_INSTALL_DIR ]; then
+    cd $LOGR_ROOT_DIR/..
+    export LOGR_INSTALL_DIR=`pwd`
 fi
-CA_ROOT=$CDB_INSTALL_DIR/etc/CA
-CA_CONFIG=$CDB_INSTALL_DIR/etc/cdb.openssl.cnf
+CA_ROOT=$LOGR_INSTALL_DIR/etc/CA
+CA_CONFIG=$LOGR_INSTALL_DIR/etc/cdb.openssl.cnf
 if [ ! -f $CA_CONFIG ]; then
-    $CDB_ROOT_DIR/sbin/cdb_create_configuration_openssl.sh
+    $LOGR_ROOT_DIR/sbin/bely_create_configuration_openssl.sh
 fi
 
 LOG_FILE=/tmp/cdb-user-cert.log.$$

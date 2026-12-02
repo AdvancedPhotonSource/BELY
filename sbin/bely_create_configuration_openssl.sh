@@ -9,7 +9,7 @@
 #
 # Usage:
 #
-# $0 [CDB_DB_NAME]
+# $0 [LOGR_DB_NAME]
 #
 
 MY_DIR=`dirname $0` && cd $MY_DIR && MY_DIR=`pwd`

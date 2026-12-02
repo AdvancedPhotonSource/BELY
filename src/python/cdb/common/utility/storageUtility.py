@@ -23,7 +23,7 @@ class StorageUtility:
                                , 'logAttachmentPath'
                                , 'cdbInstallationDirectory']
 
-    GALLERY_UPDATE_SCRIPT_PATH = 'sbin/cdb_attachment_gallery_update.sh'
+    GALLERY_UPDATE_SCRIPT_PATH = 'sbin/bely_attachment_gallery_update.sh'
 
     # Singleton
     __instance = None

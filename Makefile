@@ -10,8 +10,8 @@ SUBDIRS = src
 
 .PHONY: help
 .PHONY: support support-mysql dev-config
-.PHONY: db backup db-dev deploy-web-portal undeploy-web-portal deploy-web-service undeploy-web-service
-.PHONY: db-dev backup-dev deploy-web-portal-dev undeploy-web-portal-dev deploy-web-service-dev undeploy-web-service-dev
+.PHONY: db backup db-dev deploy-web-portal undeploy-web-portal
+.PHONY: db-dev backup-dev deploy-web-portal-dev undeploy-web-portal-dev
 .PHONY: prepare-release release-python-client
 
 default:
@@ -37,11 +37,9 @@ help:
 	@echo "Build & Deploy:"
 	@echo "  configure-web-portal  Configure the web portal"
 	@echo "  deploy-web-portal     Deploy the web portal"
-	@echo "  deploy-web-service    Deploy the web service"
 	@echo "  deploy-cdb-plugin     Deploy a BELY plugin"
 	@echo "  unconfigure-web-portal  Unconfigure the web portal"
 	@echo "  undeploy-web-portal   Undeploy the web portal"
-	@echo "  undeploy-web-service  Undeploy the web service"
 	@echo ""
 	@echo "Testing:"
 	@echo "  test                  Run the full test suite (backs up DB, deploys test DB,"
@@ -69,28 +67,28 @@ release-python-client:
 prepare-dev-env: support db dev-config
 
 dev-config:
-	$(TOP)/sbin/cdb_prepare_dev_config.sh
+	$(TOP)/sbin/bely_prepare_dev_config.sh
 
 configuration:
-	$(TOP)/sbin/cdb_create_configuration.sh
+	$(TOP)/sbin/bely_create_configuration.sh
 
 support:
-	$(TOP)/sbin/cdb_install_support.sh
+	$(TOP)/sbin/bely_install_support.sh
 
 support-portal:
-	$(TOP)/sbin/cdb_install_support_portal.sh
+	$(TOP)/sbin/bely_install_support_portal.sh
 
 support-mysql:
-	$(TOP)/sbin/cdb_install_support_mysql.sh && $(TOP)/sbin/cdb_deploy_mysqld.sh
+	$(TOP)/sbin/bely_install_support_mysql.sh && $(TOP)/sbin/bely_deploy_mysqld.sh
 
 support-netbeans:
-	$(TOP)/sbin/cdb_install_support_netbeans.sh
+	$(TOP)/sbin/bely_install_support_netbeans.sh
 
 clean-db:
-	$(TOP)/sbin/cdb_create_db.sh logr $(TOP)/db/sql/clean
+	$(TOP)/sbin/bely_create_db.sh logr $(TOP)/db/sql/clean
 
 test-db:
-	$(TOP)/sbin/cdb_create_db.sh logr $(TOP)/db/sql/test
+	$(TOP)/sbin/bely_create_db.sh logr $(TOP)/db/sql/test
 
 test:
 	$(TOP)/sbin/bely_test.sh
@@ -107,63 +105,51 @@ test-plugins:
 	cd $(TOP)/tools/developer_tools/logr_plugins && python -m pytest test/ -v
 
 db:
-	$(TOP)/sbin/cdb_create_db.sh
+	$(TOP)/sbin/bely_create_db.sh
 
 backup:
-	$(TOP)/sbin/cdb_backup_all.sh logr
+	$(TOP)/sbin/bely_backup_all.sh logr
 
 configure-web-portal: dist
-	$(TOP)/sbin/cdb_configure_web_portal.sh
+	$(TOP)/sbin/bely_configure_web_portal.sh
 
 deploy-cdb-plugin:
 	$(TOP)/tools/developer_tools/logr_plugins/deploy_plugin.py bely
 
 deploy-web-portal: dist
-	$(TOP)/sbin/cdb_deploy_web_portal.sh
-
-deploy-web-service:
-	$(TOP)/sbin/cdb_deploy_web_service.sh
+	$(TOP)/sbin/bely_deploy_web_portal.sh
 
 unconfigure-web-portal:
-	$(TOP)/sbin/cdb_unconfigure_web_portal.sh
+	$(TOP)/sbin/bely_unconfigure_web_portal.sh
 
 undeploy-web-portal:
-	$(TOP)/sbin/cdb_undeploy_web_portal.sh
-
-undeploy-web-service:
-	$(TOP)/sbin/cdb_undeploy_web_service.sh
+	$(TOP)/sbin/bely_undeploy_web_portal.sh
 
 configuration-dev:
-	$(TOP)/sbin/cdb_create_configuration.sh cdb_dev
+	$(TOP)/sbin/bely_create_configuration.sh cdb_dev
 
 db-dev:
-	$(TOP)/sbin/cdb_create_db.sh logr_dev
+	$(TOP)/sbin/bely_create_db.sh logr_dev
 
 clean-db-dev:
-	$(TOP)/sbin/cdb_create_db.sh logr_dev $(TOP)/db/sql/clean
+	$(TOP)/sbin/bely_create_db.sh logr_dev $(TOP)/db/sql/clean
 
 backup-dev:
-	$(TOP)/sbin/cdb_backup_all.sh logr_dev
+	$(TOP)/sbin/bely_backup_all.sh logr_dev
 
 deploy-cdb-plugin-dev:
 	$(TOP)/tools/developer_tools/logr_plugins/deploy_plugin.py cdb_dev
 
 deploy-web-portal-dev: dist 
-	$(TOP)/sbin/cdb_deploy_web_portal.sh cdb_dev Dev
+	$(TOP)/sbin/bely_deploy_web_portal.sh cdb_dev Dev
 
 configure-web-portal-dev: dist
-	$(TOP)/sbin/cdb_configure_web_portal.sh cdb_dev
-
-deploy-web-service-dev:
-	$(TOP)/sbin/cdb_deploy_web_service.sh cdb_dev
+	$(TOP)/sbin/bely_configure_web_portal.sh cdb_dev
 
 unconfigure-web-portal-dev:
-	$(TOP)/sbin/cdb_unconfigure_web_portal.sh cdb_dev
+	$(TOP)/sbin/bely_unconfigure_web_portal.sh cdb_dev
 
 undeploy-web-portal-dev:
-	$(TOP)/sbin/cdb_undeploy_web_portal.sh cdb_dev
-
-undeploy-web-service-dev:
-	$(TOP)/sbin/cdb_undeploy_web_service.sh cdb_dev
+	$(TOP)/sbin/bely_undeploy_web_portal.sh cdb_dev
 
 include $(TOP)/tools/make/RULES_CDB

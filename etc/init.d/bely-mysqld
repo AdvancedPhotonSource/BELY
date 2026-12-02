@@ -1,17 +1,17 @@
 #!/bin/sh
 #
-# cdb-mysqld	This shell script takes care of starting and stopping
-#		the CDB MySQL (cdb-mysqld).
+# bely-mysqld	This shell script takes care of starting and stopping
+#		the BELY MySQL (bely-mysqld).
 #
 # chkconfig: - 64 36
-# description:	CDB MySQL database server.
+# description:	BELY MySQL database server.
 # processname: mysqld
 ### BEGIN INIT INFO
-# Provides: cdb-mysqld
+# Provides: bely-mysqld
 # Required-Start: $local_fs $remote_fs $network $named $syslog $time
 # Required-Stop: $local_fs $remote_fs $network $named $syslog $time
-# Short-Description: start and stop CDB MySQL server
-# Description: CDB MySQL database server
+# Short-Description: start and stop BELY MySQL server
+# Description: BELY MySQL database server
 ### END INIT INFO
 
 # Source function library.
@@ -123,7 +123,7 @@ start(){
             [ -x /sbin/restorecon ] && /sbin/restorecon "$datadir"
             # Now create the database
             cd $MYSQL_ROOT_DIR
-            action $"Initializing CDB MySQL database: " $MYSQL_SCRIPTS_DIR/mysql_install_db --datadir="$datadir" --user=$LOGR_USER
+            action $"Initializing BELY MySQL database: " $MYSQL_SCRIPTS_DIR/mysql_install_db --datadir="$datadir" --user=$LOGR_USER
             ret=$?
             chown -R $LOGR_USER "$datadir"
             if [ $ret -ne 0 ] ; then
@@ -140,7 +140,7 @@ start(){
 	    # Note: set --basedir to prevent probes that might trigger SELinux
 	    # alarms, per bug #547485
         if [ -S "$socketfile" ] ; then
-            echo "Another CDB MySQL daemon already running with the same unix socket."
+            echo "Another BELY MySQL daemon already running with the same unix socket."
             action $"Starting $LOGR_DAEMON_NAME: " /bin/false
             return 1
         fi

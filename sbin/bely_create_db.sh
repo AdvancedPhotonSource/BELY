@@ -116,7 +116,7 @@ if [ -d $LOGR_SUPPORT_DIR/mysql ]; then
             > $LOGR_ETC_DIR/$mysqlConfig
         "
         eval $cmd || exit 1
-        $LOGR_ROOT_DIR/etc/init.d/cdb-mysqld restart
+        $LOGR_ROOT_DIR/etc/init.d/bely-mysqld restart
         echo "Setting DB root password"
         cmd="echo \"SET PASSWORD FOR 'root'@'localhost' = PASSWORD('$LOGR_DB_ADMIN_PASSWORD');\" | $LOGR_SUPPORT_DIR/mysql/$LOGR_HOST_ARCH/bin/mysql -u root -h $LOGR_DB_HOST"
         eval $cmd || exit 1
