@@ -22,6 +22,7 @@ source setup.sh
 This sets up critical environment variables:
 - `LOGR_ROOT_DIR`: Root directory of the repository
 - `LOGR_SUPPORT_DIR`: Support software directory (Payara, Java, MySQL, etc.)
+- `CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE`: Payara admin password file used by `make`/`sbin` `asadmin` calls
 - `LOGR_INSTALL_DIR`: Installation directory
 - `LOGR_DATA_DIR`: Data directory
 - `PYTHONPATH`: Includes the generated Python API client
@@ -216,7 +217,8 @@ Version updates go in `db/sql/updates/updateToYYYY.X.sql` (e.g., `updateTo2025.3
 
 - `Makefile`: Top-level make targets for building, deploying, testing
 - `setup.sh`: Environment variable setup (must be sourced)
-- `sbin/`: Deployment and utility scripts
+- `sbin/`: Deployment and utility scripts (`bely_*.sh`; `bely_asadmin_env.sh` authenticates `asadmin` with the admin password file)
+- `support/`: git submodule [cdb-bely-support](https://github.com/AdvancedPhotonSource/cdb-bely-support) (runtime installers shared with ComponentDB), pinned to `etc/support.version`; `make support` copies it to `$LOGR_SUPPORT_DIR`
 - `src/java/LogrPortal/build.xml`: Ant build file
 - `src/java/LogrPortal/nbproject/project.properties`: NetBeans project configuration
 - `db/sql/create_logr_tables.sql`: Main database schema

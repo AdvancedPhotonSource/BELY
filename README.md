@@ -5,23 +5,24 @@
 In order to deploy or develop BELY, you must have some support software installed. Follow the instructions below to achieve this.
 
     # For red-hat based linux distribution run the following:
-    yum install -y gcc libgcc expect zlib-devel openssl-devel openldap-devel readline-devel git make cmake sed gawk autoconf automake wget mysql mysql-libs mysql-server mysql-devel curl unzip
+    yum install -y gcc libgcc zlib-devel openssl-devel openldap-devel readline-devel git make cmake sed gawk autoconf automake wget mysql mysql-libs mysql-server mysql-devel curl unzip
     # For debian based linux distributions run the following:
-    apt-get install wget gcc git make cmake build-essential libcurses-ocaml-dev curl expect mysql-server libmysqlclient-dev openssl libssl-dev libldap2-dev libsasl2-dev sed gawk unzip
+    apt-get install wget gcc git make cmake build-essential libcurses-ocaml-dev curl mysql-server libmysqlclient-dev openssl libssl-dev libldap2-dev libsasl2-dev sed gawk unzip
 
 # Deployment
 For detailed deployment instructions please refer to our [administrators guide](https://confluence.aps.anl.gov/display/APSUCMS/Administrator+Guide).
 
 **Deployment Procedure:**
 
-    # Make a new directory to hold cdb and its support directories. (replace or set DESIRED_CDB_INSTALL_DIRECTORY var with a unix directory.)
-    mkdir $DESIRED_CDB_INSTALL_DIRECTORY
-    cd $DESIRED_CDB_INSTALL_DIRECTORY
-    # get the distribution of Component DB (Alternativelly download a release zip and unzip it).
-    git clone https://github.com/AdvancedPhotonSource/ComponentDB.git
+    # Make a new directory to hold BELY and its support directories. (replace or set DESIRED_BELY_INSTALL_DIRECTORY var with a unix directory.)
+    mkdir $DESIRED_BELY_INSTALL_DIRECTORY
+    cd $DESIRED_BELY_INSTALL_DIRECTORY
+    # Get the distribution with the support submodule (a release zip also works; make support fetches the
+    # support tag from etc/support.version).
+    git clone --recurse-submodules https://github.com/AdvancedPhotonSource/BELY.git
     # Navigate inside the distribution.
-    cd ComponentDb
-    # Build support needed for the application
+    cd BELY
+    # Build support needed for the application (prompts for the Payara master and admin passwords)
     make support
     # load enviornment variables with new support built.
     source setup.sh
@@ -39,7 +40,27 @@ For detailed deployment instructions please refer to our [administrators guide](
 
     # All done... output of the command below should print url to the deployed portal.
     echo "https://`hostname`:8181/bely"
-    
+
+    # Valid SSL certificates can also be applied using the following command:
+    # ./sbin/bely_update_glassfish_ssl.sh KEY_FILE CRT_FILE # NOTE, this will prompt for the master password set during the `make support` step.
+
+**Support submodule:** the runtime installers (JDK, Payara, Ant, NetBeans) live in the shared
+[cdb-bely-support](https://github.com/AdvancedPhotonSource/cdb-bely-support) repository, included at `support/`
+and pinned to the tag in `etc/support.version`. In an existing clone, or after pulling a new pin, run
+`git submodule update --init`. `make support` copies `support/` into `../support-<short-hostname>` and installs there.
+
+**Payara admin password:** `make support` saves the admin password to a per-deployment file,
+`$LOGR_INSTALL_DIR/etc/glassfish.admin.<short-hostname>.passwd` (owner-only), and the `make`/`sbin`
+scripts pass it to `asadmin`. Nothing is stored in `~/.gfclient`, so deployments sharing a home
+directory don't overwrite each other's login. To use a different location, export
+`CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE` before sourcing `setup.sh` and running `make support`.
+
+**Sharing Payara with ComponentDB:** BELY and CDB can run in one support directory and Payara `production`
+domain (different context roots, same ports). Point `LOGR_SUPPORT_DIR` and
+`CDB_BELY_SUPPORT_GLASSFISH_ADMIN_PASSWORD_FILE` at CDB's values before sourcing `setup.sh` (this is the
+default when both checkouts share a parent directory). Running `make support` from either application
+rebuilds the shared domain; redeploy and reconfigure both afterwards.
+
     
 # Development 
 For detailed development instructions please refer to our [developers guide](https://confluence.aps.anl.gov/display/APSUCMS/Developer+Guide). 
@@ -50,8 +71,8 @@ For detailed development instructions please refer to our [developers guide](htt
     # create a desired development directory and clone into it
     mkdir $desired_dev_directory
     cd $desired_dev_directory
-    git clone https://github.com/AdvancedPhotonSource/ComponentDB.git
-    cd ComponentDb
+    git clone --recurse-submodules https://github.com/AdvancedPhotonSource/BELY.git
+    cd BELY
 
     # Getting support software
     make support
@@ -76,7 +97,7 @@ For detailed development instructions please refer to our [developers guide](htt
 ## Preparing Netbeans
 Once netbeans is open a few steps need to be taken to prepare netbeans for BELY development.
 1. Open BELY Project: File > Open Project
-2. Navigate to $desired_dev_directory/ComponentDB/src/java
+2. Navigate to $desired_dev_directory/BELY/src/java
 3. Select LogrPortal and hit Open Project
 4. Right click on LogrPortal top level under projects
 5. Click "Resolve Missing Server Problem"
