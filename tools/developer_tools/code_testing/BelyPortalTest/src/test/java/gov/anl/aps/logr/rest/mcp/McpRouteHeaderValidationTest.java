@@ -217,5 +217,21 @@ public class McpRouteHeaderValidationTest {
         public int getLength() {
             return -1;
         }
+
+        // Abstract since JAX-RS 4 (Jakarta EE 11).
+        @Override
+        public boolean containsHeaderString(String name, String valueSeparatorRegex,
+                java.util.function.Predicate<String> valuePredicate) {
+            String value = headers.get(name);
+            if (value == null) {
+                return false;
+            }
+            for (String part : value.split(valueSeparatorRegex)) {
+                if (valuePredicate.test(part.trim())) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }
