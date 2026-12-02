@@ -149,16 +149,17 @@ Location: `src/java/LogrPortal/web/`
 
 ### Technology Stack
 
-- **Framework**: Java EE 8 (JSF 2.3, EJB 3.2, JPA 2.2, JAX-RS 2.1)
-- **UI**: PrimeFaces 11 + PrimeFaces Extensions, OmniFaces 3
-- **App Server**: Payara 5.2022.5 (GlassFish fork)
+- **Framework**: Jakarta EE 11 (`jakarta.*`; Faces 4.1/Mojarra, EJB 4, JPA 3.2, JAX-RS 4/Jersey), Java 25 (Temurin)
+- **UI**: PrimeFaces 16.0.2 + PrimeFaces Extensions 16.0.2, OmniFaces 5.5.7
+- **App Server**: Payara 7.2026.11 (GlassFish fork)
 - **Database**: MySQL/MariaDB (driver: mariadb-java-client-3.1.0.jar)
-- **ORM**: EclipseLink (JPA implementation)
-- **Build**: Apache Ant + NetBeans project
-- **API Docs**: Swagger/OpenAPI 2.1.5
-- **PDF Generation**: iText 5.5.13.1
+- **ORM**: EclipseLink 5 (JPA implementation)
+- **Build**: Apache Ant 1.10.18 + NetBeans 32 project
+- **API Docs**: Swagger/OpenAPI (`swagger-*-jakarta` 2.2.52)
+- **PDF Generation**: openhtmltopdf 1.0.10 via flexmark-pdf-converter; iText 5.5.13.1
 - **Markdown**: Flexmark 0.64.8
-- **Logging**: Log4j 2.17.0
+- **Logging**: Log4j 2.26.0 (`src/java/log4j2.xml`)
+- **XHTML namespaces**: use jakarta URNs (`jakarta.faces.html`, `jakarta.faces.core`, `jakarta.faces.facelets`, `jakarta.tags.core`); `plans/taglib_check.py` checks tags/attributes against the PrimeFaces taglibs
 
 ### MQTT Integration
 
@@ -166,6 +167,7 @@ The MQTT notification framework is a pluggable Python system for handling MQTT e
 - Location: `tools/developer_tools/bely-mqtt-message-broker/`
 - Features: Type-safe Pydantic models, topic matching with wildcards, notification handlers (email, Slack, Discord)
 - See `tools/developer_tools/bely-mqtt-message-broker/README.md` for details
+- Payara side: `mqtt-rar-1.0.0.rar` connector (`src/lib/`), JNDI `bely/MQTT/resource`; `make mqtt-configuration` then `make configure-mqtt` (or `make configure-mqtt-dev` for the NetBeans Payara)
 
 ### Plugins System
 
@@ -180,13 +182,14 @@ BELY supports custom plugins for extending functionality:
 1. Open NetBeans: `netbeans &`
 2. File > Open Project > Select `src/java/LogrPortal`
 3. Resolve missing server: Right-click project > "Resolve Missing Server Problem"
-4. Add Payara Server pointing to `$LOGR_SUPPORT_DIR/netbeans/payara`
+4. Add Payara Server pointing to `$LOGR_SUPPORT_DIR/netbeans/payara` (Payara 7, default JDK 25)
 5. Copy MariaDB driver to Payara:
    ```bash
    cp src/java/LogrPortal/lib/mariadb-java-client-3.1.0.jar \
       $LOGR_SUPPORT_DIR/netbeans/payara/glassfish/domains/domain1/lib/
    ```
-6. Run project from NetBeans
+6. Raise the domain heap to `-Xmx4g` (see README) and run project from NetBeans
+7. After files change outside the IDE (patches, `git pull`), use Clean and Build: copy-on-save misses them
 
 ### Adding New Entities
 
