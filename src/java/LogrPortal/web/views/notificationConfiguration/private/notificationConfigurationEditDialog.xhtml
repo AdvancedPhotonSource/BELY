@@ -108,7 +108,7 @@
                              value="Save"
                              action="#{notificationConfigurationController.save()}"
                              update="notificationConfigurationEditDialogContent,notificationConfigListDataTable,notificationConfigActionButtons"
-                             oncomplete="if (args &amp;&amp; !args.validationFailed) PF('notificationConfigurationEditDialogWidget').hide()"
+                             oncomplete="if (args) { if (!args.validationFailed) PF('notificationConfigurationEditDialogWidget').hide(); }"
                              icon="fa fa-save"
                              />
 
