@@ -43,7 +43,7 @@ fi
 # Constants
 MQTT_POOL_NAME="bely/MQTT/pool"
 MQTT_RESOURCE_NAME="bely/MQTT/resource"
-MQTT_RAR_NAME="mqtt-rar-0.8.0"
+MQTT_RAR_NAME="mqtt-rar-1.0.0"
 MQTT_CONNECTOR_RAR_DEPLOYMENT_NAME="mqtt-rar-deployment"
 MQTT_RAR_PATH=$BELY_ROOT_DIR/src/lib/${MQTT_RAR_NAME}.rar
 
@@ -161,5 +161,8 @@ $ASADMIN_CMD create-connector-resource \
 # Test MQTT connection pool
 echo "Testing MQTT connection pool"
 $ASADMIN_CMD ping-connection-pool ${MQTT_POOL_NAME} || { echo "Warning: MQTT connection pool ping failed"; exit 1; }
+
+# The connector logs allocation failures with a full stack trace before returning null.
+$ASADMIN_CMD set-log-levels fish.payara.cloud.connectors.mqtt.api.outbound.MQTTConnectionFactoryImpl=OFF || exit 1
 
 echo "Restart or redeploy BELY."
