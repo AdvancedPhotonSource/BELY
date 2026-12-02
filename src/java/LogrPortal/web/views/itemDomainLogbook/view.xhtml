@@ -140,19 +140,19 @@ See LICENSE file.
             <p:tooltip for="toggleTimestamp" value="Click to show/hide the timestamp on each log entry." /> 
         </p:commandButton>
         
-        <p:selectBooleanButton value="#{itemDomainLogbookController.reversedLogs}" 
+        <!-- PF16 input renderers drop non-SelectItem children, so the remote command and tooltip are siblings. -->
+        <p:remoteCommand name="reversedLogsToggled"
+                         update="@this"
+                         action="#{itemDomainLogbookController.viewForCurrentEntity()}"/>
+        <p:tooltip for="reversedLogsToggleButton"> 
+            Toggle log order, oldest -> newest (default, off) and newest -> oldest.
+        </p:tooltip>
+        <p:selectBooleanButton id="reversedLogsToggleButton"
+                               value="#{itemDomainLogbookController.reversedLogs}" 
                                style="float: right"
                                onIcon="pi pi-sort-amount-up"
                                offIcon="pi pi-sort-amount-down" 
-                               onchange="reversedLogsToggled()"> 
-            <p:tooltip for="@parent"> 
-                Toggle log order, oldest -> newest (default, off) and newest -> oldest.
-            </p:tooltip>
-            
-            <p:remoteCommand name="reversedLogsToggled"
-                             update="@this"
-                             action="#{itemDomainLogbookController.viewForCurrentEntity()}"/>
-        </p:selectBooleanButton>
+                               onchange="reversedLogsToggled()"/>
 
         <p:panel header="Log Entries" 
                  id="#{entityTypeName}ViewLogEntriesPanel"

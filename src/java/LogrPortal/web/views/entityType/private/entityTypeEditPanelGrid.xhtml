@@ -13,45 +13,54 @@ See LICENSE file.
     <ui:param name="nameEditable"
               value="#{nameEditable != null ? nameEditable : false}" />
 
+    <!-- PF16 input renderers drop p:tooltip children; tooltips are siblings, wrapped with the input in one cell. -->
     <p:panelGrid layout="tabular"  columns="2" rendered="#{entityType != null}">
         <h:outputLabel for="editName#{viewName}" value="Name" />
-        <p:inputText id="editName#{viewName}" value="#{entityType.name}" disabled="#{!nameEditable}">
-            <p:ajax event="valueChange" process="@this" update="@this" /> 
-            <p:tooltip for="editName#{viewName}" value="Short identifier for the entity (used internally)." /> 
-        </p:inputText>
+        <ui:fragment>
+            <p:tooltip for="editName#{viewName}" value="Short identifier for the entity (used internally)." />
+            <p:inputText id="editName#{viewName}" value="#{entityType.name}" disabled="#{!nameEditable}">
+                <p:ajax event="valueChange" process="@this" update="@this" />
+            </p:inputText>
+        </ui:fragment>
 
         <h:outputLabel for="editDisplayName#{viewName}" value="Display Name" />
-        <p:inputText id="editDisplayName#{viewName}" value="#{entityType.displayName}">
-            <p:tooltip for="editDisplayName#{viewName}" value="Short display name, displayed to user in menu and other places." /> 
-        </p:inputText>
+        <ui:fragment>
+            <p:tooltip for="editDisplayName#{viewName}" value="Short display name, displayed to user in menu and other places." />
+            <p:inputText id="editDisplayName#{viewName}" value="#{entityType.displayName}"/>
+        </ui:fragment>
         
         <h:outputLabel for="editLongDisplayName#{viewName}" value="Long display name" />
-        <p:inputText id="editLongDisplayName#{viewName}" value="#{entityType.longDisplayName}">
-            <p:tooltip for="editLongDisplayName#{viewName}" value="(Optional) Longer display name to provide more details. Displayed on list page title." /> 
-        </p:inputText>
+        <ui:fragment>
+            <p:tooltip for="editLongDisplayName#{viewName}" value="(Optional) Longer display name to provide more details. Displayed on list page title." />
+            <p:inputText id="editLongDisplayName#{viewName}" value="#{entityType.longDisplayName}"/>
+        </ui:fragment>
 
         <h:outputLabel for="editDescription#{viewName}" value="Description" />
-        <p:inputText id="editDescription#{viewName}" value="#{entityType.description}">
-            <p:tooltip for="editDescription#{viewName}" value="(Optional) Description of entity type." /> 
-        </p:inputText>
+        <ui:fragment>
+            <p:tooltip for="editDescription#{viewName}" value="(Optional) Description of entity type." />
+            <p:inputText id="editDescription#{viewName}" value="#{entityType.description}"/>
+        </ui:fragment>
 
         <h:outputLabel for="editCustomListUrl#{viewName}" value="Custom List" />
-        <p:inputText id="editCustomListUrl#{viewName}" value="#{entityType.customListUrl}">
-            <p:tooltip for="editCustomListUrl#{viewName}" value="(Optional) Special list URL for entity type. Usually left blank." /> 
-        </p:inputText>
+        <ui:fragment>
+            <p:tooltip for="editCustomListUrl#{viewName}" value="(Optional) Special list URL for entity type. Usually left blank." />
+            <p:inputText id="editCustomListUrl#{viewName}" value="#{entityType.customListUrl}"/>
+        </ui:fragment>
 
         <h:outputLabel for="editDefaultOwnerGroup#{viewName}" value="Default Owner Group" />
-        <p:selectOneMenu id="editDefaultOwnerGroup#{viewName}"
-                         value="#{entityType.defaultOwnerUserGroup}"
-                         converter="userGroupConverter"
-                         filter="true" filterMatchMode="contains">
-            <f:selectItem itemLabel="Select" itemValue="#{null}"/>
-            <f:selectItems var="defaultOwnerGroup"
-                           value="#{userGroupController.availableItems}"
-                           itemLabel="#{defaultOwnerGroup.name}"
-                           itemValue="#{defaultOwnerGroup}"/>
-            <p:tooltip for="editDefaultOwnerGroup#{viewName}" value="(Optional) Default group for new log documents." /> 
-        </p:selectOneMenu>
+        <ui:fragment>
+            <p:tooltip for="editDefaultOwnerGroup#{viewName}" value="(Optional) Default group for new log documents." />
+            <p:selectOneMenu id="editDefaultOwnerGroup#{viewName}"
+                             value="#{entityType.defaultOwnerUserGroup}"
+                             converter="userGroupConverter"
+                             filter="true" filterMatchMode="contains">
+                <f:selectItem itemLabel="Select" itemValue="#{null}"/>
+                <f:selectItems var="defaultOwnerGroup"
+                               value="#{userGroupController.availableItems}"
+                               itemLabel="#{defaultOwnerGroup.name}"
+                               itemValue="#{defaultOwnerGroup}"/>
+            </p:selectOneMenu>
+        </ui:fragment>
         
         <ui:insert name="additionalPanelGridItems" /> 
     </p:panelGrid>

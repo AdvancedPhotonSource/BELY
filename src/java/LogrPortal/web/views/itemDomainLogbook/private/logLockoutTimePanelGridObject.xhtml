@@ -39,13 +39,12 @@ See LICENSE file.
             <p:remoteCommand name="saveLogLockoutSettingInplace"
                              action="#{itemDomainLogbookController.update()}"/>
             
+            <p:tooltip for="logLockoutHoursInput#{viewName}"
+                       value="Time in hours to lockout editing of the log log. 0 is disabled lockout."
+                       />
             <p:inputNumber id="logLockoutHoursInput#{viewName}"
                            value="#{itemDomainLogbookController.logLockoutHours}"
-                           decimalPlaces="1">
-                <p:tooltip for="logLockoutHoursInput#{viewName}"
-                           value="Time in hours to lockout editing of the log log. 0 is disabled lockout."
-                           />
-            </p:inputNumber>
+                           decimalPlaces="1"/>
         </f:facet>
     </p:inplace> 
 
