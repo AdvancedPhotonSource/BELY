@@ -98,8 +98,8 @@ if [ "$NEW_PASSWORD" != "$CONFIRM_PASSWORD" ]; then
     exit 1
 fi
 
-# Hash the password using the existing Python utility
-CRYPTED_PASSWORD=`python -c "from cdb.common.utility.cryptUtility import CryptUtility; print(str(CryptUtility.cryptPasswordWithPbkdf2('$NEW_PASSWORD')))"`
+# Same hash format as the portal (stdin keeps the password off the command line)
+CRYPTED_PASSWORD=`printf '%s' "$NEW_PASSWORD" | python3 $MY_DIR/bely_crypt_password.py`
 if [ $? -ne 0 ]; then
     echo "ERROR: Failed to hash password."
     exit 1
