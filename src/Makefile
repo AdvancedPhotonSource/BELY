@@ -2,6 +2,6 @@
 # See LICENSE file.
 
 TOP = ..
-SUBDIRS = java python
+SUBDIRS = java
 
 include $(TOP)/tools/make/RULES_CDB
