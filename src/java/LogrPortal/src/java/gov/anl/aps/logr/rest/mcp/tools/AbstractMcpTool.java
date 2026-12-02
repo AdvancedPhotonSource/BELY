@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 /** Argument-extraction helpers shared by every tool; required accessors throw {@link McpArgumentException} (-32602). */
 public abstract class AbstractMcpTool implements McpTool {

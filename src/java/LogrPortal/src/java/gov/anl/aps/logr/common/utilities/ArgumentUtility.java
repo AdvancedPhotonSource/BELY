@@ -7,7 +7,7 @@ package gov.anl.aps.logr.common.utilities;
 import gov.anl.aps.logr.common.exceptions.InvalidArgument;
 import gov.anl.aps.logr.common.exceptions.CdbException;
 import java.util.Map;
-import javax.xml.bind.DatatypeConverter;
+import jakarta.xml.bind.DatatypeConverter;
 
 /**
  * Utility class for processing and checking function arguments.

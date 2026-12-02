@@ -15,8 +15,8 @@ import gov.anl.aps.logr.portal.model.db.entities.PropertyType;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyTypeCategory;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyValue;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyValueBase;
-import javax.faces.model.DataModel;
-import javax.faces.model.SelectItem;
+import jakarta.faces.model.DataModel;
+import jakarta.faces.model.SelectItem;
 import org.primefaces.event.ToggleEvent;
 
 /**

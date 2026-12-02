@@ -7,9 +7,9 @@ package gov.anl.aps.logr.portal.model.db.beans;
 import gov.anl.aps.logr.portal.model.db.entities.Reaction;
 import gov.anl.aps.logr.portal.utilities.SessionUtility;
 import java.util.List;
-import javax.ejb.Stateless;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
  * Reaction facade facilitates communication to db for the reaction table. 

@@ -7,8 +7,8 @@ package gov.anl.aps.logr.rest.routes;
 import gov.anl.aps.logr.common.exceptions.ObjectNotFound;
 import gov.anl.aps.logr.portal.model.db.beans.ItemFacade;
 import gov.anl.aps.logr.portal.model.db.entities.Item;
-import javax.ejb.EJB;
-import javax.ws.rs.PathParam;
+import jakarta.ejb.EJB;
+import jakarta.ws.rs.PathParam;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
