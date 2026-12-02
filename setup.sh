@@ -112,12 +112,8 @@ prependPathIfDirExists $LOGR_ROOT_DIR/tools/developer_tools/portal_testing/Pytho
 #    export LOGR_PYTHON_DIR=$pythonDir
 #fi
 
-if [ -z $PYTHONPATH ]; then
-    PYTHONPATH=$LOGR_ROOT_DIR/src/python
-else
-    PYTHONPATH=$LOGR_ROOT_DIR/src/python:$PYTHONPATH
-fi
-PYTHONPATH=$LOGR_ROOT_DIR/tools/developer_tools/python-client/packages/api:$PYTHONPATH
+# Generated python API client (used by the API tests).
+PYTHONPATH=$LOGR_ROOT_DIR/tools/developer_tools/python-client/packages/api${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONPATH
 
 # Done

@@ -7,7 +7,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 BELY (Best Electronic Logbook Yet) is a Java EE web application for electronic logbook management. It is deployed on Payara Server (GlassFish fork) and uses MySQL/MariaDB as its database. The project includes:
 
 - **LogrPortal**: Main Java EE web application (JSF/PrimeFaces frontend + REST API)
-- **Python web service**: Python-based web service components
 - **MQTT integration**: Python framework for handling MQTT events and notifications
 - **CLI utilities**: Command-line tools for searching and querying the system
 
@@ -25,7 +24,7 @@ This sets up critical environment variables:
 - `LOGR_SUPPORT_DIR`: Support software directory (Payara, Java, MySQL, etc.)
 - `LOGR_INSTALL_DIR`: Installation directory
 - `LOGR_DATA_DIR`: Data directory
-- `PYTHONPATH`: Includes `src/python` and Python client paths
+- `PYTHONPATH`: Includes the generated Python API client
 
 ### Initial Setup
 
@@ -108,15 +107,6 @@ pytest tests/ -n auto --dist loadfile --reruns 1 -m "not mqtt"
 # MQTT end-to-end tests (broker + bely/MQTT/resource configured; BELY_TEST_MQTT=false skips)
 make test-mqtt
 ```
-
-### Python Web Service Development
-
-```bash
-# Start the Python web service
-./sbin/cdbWebService.sh
-```
-
-Python code is in `src/python/cdb/`.
 
 ## Architecture
 
