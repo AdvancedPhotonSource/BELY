@@ -10,9 +10,15 @@
 #
 # Usage:
 #
-# $0 [mqtt_config_file]
+# $0 [--dev] [mqtt_config_file]
 #
 # If no config file is specified, defaults to $LOGR_INSTALL_DIR/etc/mqtt.conf
+#
+# Target Payara (asadmin talks to the running domain on the default admin port 4848):
+#   default   $LOGR_SUPPORT_DIR/payara/<arch> (production domain)
+#   --dev     $LOGR_SUPPORT_DIR/netbeans/payara (NetBeans domain1); no stored admin password,
+#             asadmin uses its defaults (prompts if the domain has a password)
+#   BELY_PAYARA_DIR=<dir>  any other Payara installation
 #
 # Sample MQTT configuration file contents (mqtt.conf):
 # MQTT_HOST=localhost              # MQTT broker hostname (default: localhost)
@@ -47,6 +53,12 @@ MQTT_RAR_NAME="mqtt-rar-1.0.0"
 MQTT_CONNECTOR_RAR_DEPLOYMENT_NAME="mqtt-rar-deployment"
 MQTT_RAR_PATH=$BELY_ROOT_DIR/src/lib/${MQTT_RAR_NAME}.rar
 
+DEV_PAYARA=false
+if [ "$1" = "--dev" ]; then
+    DEV_PAYARA=true
+    shift
+fi
+
 # Look for MQTT configuration file
 if [ ! -z "$1" ]; then
     mqttConfigFile=$1
@@ -65,8 +77,22 @@ fi
 
 BELY_HOST_ARCH=$(uname -sm | tr -s '[:upper:][:blank:]' '[:lower:][\-]')
 GLASSFISH_DIR=$LOGR_SUPPORT_DIR/payara/$BELY_HOST_ARCH
+if [ "$DEV_PAYARA" = "true" ]; then
+    GLASSFISH_DIR=$LOGR_SUPPORT_DIR/netbeans/payara
+fi
+GLASSFISH_DIR=${BELY_PAYARA_DIR:-$GLASSFISH_DIR}
+if [ ! -x "$GLASSFISH_DIR/bin/asadmin" ]; then
+    echo "Error: $GLASSFISH_DIR/bin/asadmin not found."
+    exit 1
+fi
+echo "Using Payara: $GLASSFISH_DIR"
 
-. $LOGR_ROOT_DIR/sbin/bely_asadmin_env.sh
+if [ "$DEV_PAYARA" = "true" ]; then
+    # The NetBeans domain is not set up by make support, so the stored admin password does not apply.
+    ASADMIN_CMD="$GLASSFISH_DIR/bin/asadmin"
+else
+    . $LOGR_ROOT_DIR/sbin/bely_asadmin_env.sh
+fi
 
 # MQTT Configuration defaults
 MQTT_HOST=${MQTT_HOST:=localhost}

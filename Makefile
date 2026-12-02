@@ -13,7 +13,7 @@ SUBDIRS = src
 .PHONY: db backup db-dev deploy-web-portal undeploy-web-portal
 .PHONY: db-dev backup-dev deploy-web-portal-dev undeploy-web-portal-dev
 .PHONY: prepare-release release-python-client
-.PHONY: mqtt-configuration configure-mqtt
+.PHONY: mqtt-configuration configure-mqtt configure-mqtt-dev
 
 default:
 
@@ -121,6 +121,10 @@ mqtt-configuration:
 
 configure-mqtt:
 	$(TOP)/sbin/bely_configure_mqtt_service.sh
+
+# NetBeans development Payara ($LOGR_SUPPORT_DIR/netbeans/payara, domain1).
+configure-mqtt-dev:
+	$(TOP)/sbin/bely_configure_mqtt_service.sh --dev
 
 deploy-cdb-plugin:
 	$(TOP)/tools/developer_tools/logr_plugins/deploy_plugin.py bely
