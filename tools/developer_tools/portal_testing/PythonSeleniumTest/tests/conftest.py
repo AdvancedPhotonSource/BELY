@@ -12,6 +12,9 @@ def pytest_configure(config):
         "markers",
         "mqtt: stateful MQTT verification; run serially via sbin/bely_mqtt_test.sh, "
         "deselect from parallel runs with -m \"not mqtt\"")
+    config.addinivalue_line(
+        "markers",
+        "brute: repeated random UI interaction (tests/test_brute.py); part of the standard run, select with -m brute")
 
 
 # Attempts per test id; pytest-rerunfailures runs setup again for each rerun.
