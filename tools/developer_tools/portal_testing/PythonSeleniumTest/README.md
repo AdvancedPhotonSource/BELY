@@ -48,6 +48,20 @@ pytest tests/ -n auto --dist loadfile --reruns 1 --reruns-delay 1 -rR -m "not mq
 BELY_TEST_HEADLESS=false pytest tests/test_portal.py    # watch it in a browser window
 ```
 
+Brute tests (`tests/test_brute.py`, marker `brute`) repeat a UI interaction with random choices and verify
+the state after every round, e.g. the System dropdown on the log document create and search pages
+(replace or add a system, then select all and unselect one per round; click outside and check the
+selection after every change). They run with the standard suite. Run only
+them, visible, against another server:
+
+```sh
+BELY_TEST_URL=https://otherhost:8181/bely BELY_TEST_HEADLESS=false pytest tests/test_brute.py -p no:xdist -v -s
+pytest tests/ -m brute    # every brute test
+```
+
+Each test prints its seed; `BELY_TEST_BRUTE_SEED=<seed>` replays the same choices and
+`BELY_TEST_BRUTE_ITERATIONS` (default 5) sets the number of rounds.
+
 MQTT tests are marked `mqtt`, change shared state and run serially (`pytest tests/ -m mqtt -p no:xdist`,
 or `sbin/bely_mqtt_test.sh` from the repository root, which runs the API MQTT tests first). They skip when
 `BELY_TEST_MQTT=false`, `paho-mqtt` is missing or the broker is unreachable. Broker settings: `BELY_TEST_MQTT_HOST`,
@@ -73,6 +87,7 @@ The notification test publishes a test event for a `mailto:` configuration of `l
 | `BELY_TEST_HEADLESS` | `true` |
 | `BELY_TEST_ADMIN_USERNAME` / `BELY_TEST_ADMIN_PASSWORD` | `logr` / `logr` |
 | `BELY_TEST_USER_USERNAME` / `BELY_TEST_USER_PASSWORD` | `user` / `user` |
+| `BELY_TEST_BRUTE_ITERATIONS` / `BELY_TEST_BRUTE_SEED` | `5` / random |
 
 ## Failure artifacts
 

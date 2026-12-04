@@ -20,6 +20,7 @@ SEARCH_BUTTON = SEARCH_FORM + ':searchButton'
 ADVANCED_TOGGLE = SEARCH_FORM + ':advancedToggle'
 DOCUMENT_RESULTS_TABLE = SEARCH_FORM + ':logbookSearchDataTable'
 ENTRY_RESULTS_TABLE = SEARCH_FORM + ':LogsSearchDataTable'
+SYSTEM_MENU = SEARCH_FORM + ':systemSelection'
 MENUBAR_SEARCH_INPUT = 'menuBarSearchInput'
 MENUBAR_SEARCH_COMMAND = 'menuBarSearchInputCommand'
 RESULTS_HEADING_XPATH = '//form[@id="%s"]//h2[normalize-space()="Search Results"]' % SEARCH_FORM
@@ -74,6 +75,13 @@ class Search(BelySeleniumModuleBase):
     def toggle_advanced(self):
         self._wait_for_xpath_and_js_click('//*[@id="%s"]//div[contains(@class, "ui-chkbox-box")]' % ADVANCED_TOGGLE)
         self._wait_for_ui_idle()
+
+    def open_advanced(self, text='zzz-selenium-no-match*'):
+        """Search page with the advanced filters (logbook, system, user, dates) shown."""
+        self.search_by_url(text)
+        if not self.advanced_filters_displayed():
+            self.toggle_advanced()
+        self._wait_for_visible_id(SYSTEM_MENU)
 
     def advanced_filters_displayed(self):
         return bool(self.driver.find_elements(By.ID, SEARCH_FORM + ':logbookSelection'))

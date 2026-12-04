@@ -143,17 +143,29 @@ class Logbook(BelySeleniumModuleBase):
 
     def create_document(self, name, list_path=SANDBOX_LIST, template_name=None):
         """Create a log document through the list Add button; returns its id."""
-        self.open_list(list_path)
-        self._wait_for_id_and_js_click(LIST_ADD_BUTTON)
-        self._wait_for_url_contains('%s/create' % LOGBOOK_VIEWS)
+        self.open_create_page(list_path)
 
         if template_name is not None:
             # Template first: selecting it re-applies template values to the new document.
             self._select_one_menu('%s:templateTitleOutputText' % CREATE_FORM, template_name)
 
-        self._set_ajax_input_value('%s:nameInputText' % CREATE_FORM, name)
+        self.set_create_page_name(name)
         self._wait_for_id_and_js_click('%s:logbookCreateSaveButton' % CREATE_FORM)
         return self._wait_for_view_page()
+
+    def open_create_page(self, list_path=SANDBOX_LIST):
+        self.open_list(list_path)
+        self._wait_for_id_and_js_click(LIST_ADD_BUTTON)
+        self._wait_for_url_contains('%s/create' % LOGBOOK_VIEWS)
+        self._wait_for_ui_idle()
+
+    def set_create_page_name(self, name):
+        self._set_ajax_input_value('%s:nameInputText' % CREATE_FORM, name)
+
+    def create_page_system_menu_id(self):
+        """Client id of the System (item type) p:selectCheckboxMenu on the create page."""
+        return self._wait_for_css_selector(
+            '#%s div.ui-selectcheckboxmenu[id$="itemTypeSelectCB"]' % CREATE_FORM).get_attribute('id')
 
     def open_document_details(self):
         """Edit/Delete and the Elements panel live in the document info overlay."""
