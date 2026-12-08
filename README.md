@@ -157,7 +157,7 @@ pip install -r  tools/developer_tools/python-client/test/requirements.txt
 
 ```sh
 source setup.sh
-# Deploy test-db data
+# Deploy test-db data (prompts to rename or back up the current db)
 make test-db
 # Test API 
 # Navigate to python-client directory
@@ -166,10 +166,12 @@ cd tools/developer_tools/python-client/
 ./generatePyClient.sh http://localhost:8080/bely
 # Run tests
 pytest test/api_test.py
+# When done, revert at the test-db prompt or later with:
+make revert-test-db
 ```
 
 ### Single Command Test
-This will backup the db, deploy test db, run the unit, API, Selenium and MQTT tests, and restore the backup.
+This will preserve the db (rename by default, or backup), deploy test db, run the unit, API, Selenium and MQTT tests, and revert to the original db.
 The Selenium suite runs several browsers in parallel against the portal; give Payara at least a 4 GB heap (see step 10 of Preparing Netbeans). Failure logs, screenshots, and page source are written to `tools/developer_tools/portal_testing/PythonSeleniumTest/test-failures/`.
 
 ```sh
