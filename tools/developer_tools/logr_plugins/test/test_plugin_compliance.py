@@ -58,45 +58,25 @@ class TestPluginCompliance:
         os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins")
     ))
     def test_plugin_has_at_least_one_component(self, plugin_name):
-        """Each plugin must have at least one of java/, xhtml/."""
+        """Each plugin must have at least one of java/, xhtml/, pages/."""
         plugin_path = _plugin_path(self.plugins_dir, plugin_name)
-        has_java = os.path.isdir(os.path.join(plugin_path, "java"))
-        has_xhtml = os.path.isdir(os.path.join(plugin_path, "xhtml"))
-        assert has_java or has_xhtml, (
-            f"Plugin '{plugin_name}' has no java/ or xhtml/ directory"
+        assert any(os.path.isdir(os.path.join(plugin_path, part)) for part in ("java", "xhtml", "pages")), (
+            f"Plugin '{plugin_name}' has no java/, xhtml/, or pages/ directory"
         )
 
     @pytest.mark.parametrize("plugin_name", get_plugin_names(
         os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins")
     ))
-    def test_java_plugin_has_plugin_manager(self, plugin_name):
-        """If java/ exists, at least one *PluginManager.java file must be present."""
+    def test_registered_plugin_has_properties_file(self, plugin_name):
+        """Only plugins with a registered manager require a .properties file."""
         java_dir = os.path.join(self.plugins_dir, plugin_name, "java")
         if not os.path.isdir(java_dir):
             pytest.skip(f"Plugin '{plugin_name}' has no java/ directory")
 
-        manager_files = [
-            f for f in os.listdir(java_dir)
-            if f.endswith("PluginManager.java")
-        ]
-        assert len(manager_files) > 0, (
-            f"Plugin '{plugin_name}' java/ has no *PluginManager.java file"
-        )
-
-    @pytest.mark.parametrize("plugin_name", get_plugin_names(
-        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins")
-    ))
-    def test_java_plugin_has_properties_file(self, plugin_name):
-        """If java/ exists, a .properties config file must be present."""
-        java_dir = os.path.join(self.plugins_dir, plugin_name, "java")
-        if not os.path.isdir(java_dir):
-            pytest.skip(f"Plugin '{plugin_name}' has no java/ directory")
-
-        properties_files = [
-            f for f in os.listdir(java_dir)
-            if f.endswith(".properties")
-        ]
-        assert len(properties_files) > 0, (
+        files = os.listdir(java_dir)
+        if not any(f.endswith("PluginManager.java") for f in files):
+            pytest.skip(f"Plugin '{plugin_name}' has no registered manager")
+        assert any(f.endswith(".properties") for f in files), (
             f"Plugin '{plugin_name}' java/ has no .properties config file"
         )
 

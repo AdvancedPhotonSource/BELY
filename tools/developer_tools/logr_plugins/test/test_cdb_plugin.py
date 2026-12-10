@@ -22,6 +22,7 @@ class TestGenerateSavedPaths:
 
         assert plugin.xhtml_path == f"{plugin_dir}/myPlugin/xhtml"
         assert plugin.java_path == f"{plugin_dir}/myPlugin/java"
+        assert plugin.pages_path == f"{plugin_dir}/myPlugin/pages"
 
 
 class TestGenerateDeployedPaths:
@@ -37,6 +38,7 @@ class TestGenerateDeployedPaths:
 
         assert plugin.deploy_xhtml_path == expected_xhtml
         assert plugin.deploy_java_path == expected_java
+        assert plugin.deploy_pages_path == f"{dist_dir}/{CDB_PORTAL_CODE_PATH}/web/views/plugins/pages/myPlugin"
 
 
 class TestStaticPathMethods:
@@ -75,3 +77,50 @@ class TestHasMethods:
         plugin = CdbPlugin("missing", str(tmp_path / "plugins"), str(tmp_path / "dist"))
         assert plugin.has_deployed_xhtml() is False
         assert plugin.has_deployed_java() is False
+        assert plugin.has_deployed_pages() is False
+
+
+def test_pages_lifecycle(tmp_path, monkeypatch, capsys):
+    from pathlib import Path
+    from utilities import plugin_manager as manager_module
+
+    dist = tmp_path / "dist"
+    stored = tmp_path / "stored"
+    plugin = CdbPlugin("myPlugin", stored, dist)
+    source = Path(plugin.pages_path)
+    deployed = Path(plugin.deploy_pages_path)
+    source.mkdir(parents=True)
+    (source / "create.xhtml").write_text("create")
+    (source / "list.xhtml").write_text("list")
+    (source / "other.txt").write_text("not a page")
+    (source / "linked.xhtml").symlink_to(source / "create.xhtml")
+    (source / "linked-dir").symlink_to(source, target_is_directory=True)
+
+    plugin.copy_plugin_to_distribution()
+    assert plugin.has_deployed_pages()
+    assert {p.name for p in deployed.iterdir()} == {"create.xhtml", "list.xhtml"}
+    (source / "list.xhtml").unlink()
+    plugin.copy_plugin_to_distribution()
+    assert not (deployed / "list.xhtml").exists()
+
+    restored = tmp_path / "restored"
+    prefixes = {
+        "LOGR_DIST_DIRECTORY": dist,
+        "LOGR_DIST_PLUGIN_DIRECTORY": restored,
+        "LOGR_XHTML_PLUGIN_PATH": CdbPlugin.get_xhtml_plugin_path(dist),
+        "LOGR_JAVA_PLUGIN_PATH": CdbPlugin.get_java_plugin_path(dist),
+        "LOGR_PAGES_PLUGIN_PATH": CdbPlugin.get_pages_plugin_path(dist),
+    }
+    for key, value in prefixes.items():
+        monkeypatch.setattr(manager_module, key, value)
+    manager = manager_module.PluginManager(use_default_storage_directory=True)
+    assert [p.plugin_name for p in manager.plugins] == ["myPlugin"]
+    manager.list_plugins()
+    status = capsys.readouterr().out.splitlines()
+    assert any(line.split()[-1:] == ["Pages*"] for line in status)
+    assert any("myPlugin" in line and line.split()[-2:] == ["d", "*"] for line in status)
+
+    manager.save_portal_plugin(0)
+    assert (restored / "myPlugin/pages/create.xhtml").read_text() == "create"
+    manager.plugins[0].remove_plugin_from_distribution()
+    assert not deployed.exists()
