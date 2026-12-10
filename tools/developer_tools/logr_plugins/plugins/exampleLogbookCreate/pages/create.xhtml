@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
+                template="/templates/portalViewTemplate.xhtml">
+
+    <ui:param name="pathContextRoot" value="#{request.contextPath}" />
+
+    <f:metadata>
+        <f:viewAction action="#{settingController.updateGlobalSettings()}" />
+        <f:viewAction action="#{exampleLogbookCreateController.initialize()}" />
+    </f:metadata>
+
+    <ui:define name="pageTitle"> - Example log document</ui:define>
+
+    <ui:define name="middleCenter">
+        <h2>Example log document</h2>
+        <h:outputText rendered="#{not exampleLogbookCreateController.available}"
+                      value="This example is unavailable. Sign in and open it for a logbook type assigned to this plugin." />
+        <h:form rendered="#{exampleLogbookCreateController.available}">
+            <p>Logbook type: <h:outputText value="#{exampleLogbookCreateController.typeLabel}" /></p>
+            <h:messages />
+            <h:outputLabel for="summary" value="Summary" />
+            <h:inputText id="summary" value="#{exampleLogbookCreateController.summary}" maxlength="120" />
+            <h:commandButton value="Validate example" action="#{exampleLogbookCreateController.submit()}" />
+            <h:panelGroup layout="block" rendered="#{exampleLogbookCreateController.confirmed}">
+                Accepted: <h:outputText value="#{exampleLogbookCreateController.summary}" />.
+                No document was saved.
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>
