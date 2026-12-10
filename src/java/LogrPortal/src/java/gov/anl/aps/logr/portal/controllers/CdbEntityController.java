@@ -526,6 +526,11 @@ public abstract class CdbEntityController<ControllerUtility extends CdbEntityCon
         return getEntityTypeName();
     }
 
+    public boolean canCurrentUserCreate() {
+        return SessionUtility.getUser() != null
+                && (SessionUtility.getRole() == CdbRole.ADMIN || entityCanBeCreatedByUsers());
+    }
+
     /**
      * Create new entity instance based on request parameters.
      *
@@ -540,14 +545,9 @@ public abstract class CdbEntityController<ControllerUtility extends CdbEntityCon
             SessionUtility.pushViewOnStack("/views/" + getEntityViewsDirectory() + "/create.xhtml?faces-redirect=true");
             SessionUtility.navigateTo("/views/login.xhtml?faces-redirect=true");
         } else {
-            CdbRole sessionRole = (CdbRole) SessionUtility.getRole();
-            if (sessionRole != CdbRole.ADMIN) {
-                // Make sure user is authorized to create entity
-                boolean userAuthorized = entityCanBeCreatedByUsers();
-                if (!userAuthorized) {
-                    throw new AuthorizationError("User " + sessionUser.getUsername() + " is not authorized to create "
-                            + getDisplayEntityTypeName() + " entities.");
-                }
+            if (!canCurrentUserCreate()) {
+                throw new AuthorizationError("User " + sessionUser.getUsername() + " is not authorized to create "
+                        + getDisplayEntityTypeName() + " entities.");
             }
             // User authorized.
             EntityType entity = getCurrentFlash();
