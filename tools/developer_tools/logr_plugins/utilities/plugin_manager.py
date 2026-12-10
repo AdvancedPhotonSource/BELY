@@ -22,6 +22,7 @@ LOGR_INSTALL_DIRECTORY = os.environ['LOGR_INSTALL_DIR']
 LOGR_DIST_DIRECTORY = os.environ['LOGR_ROOT_DIR']
 
 LOGR_XHTML_PLUGIN_PATH = CdbPlugin.get_xhtml_plugin_path(LOGR_DIST_DIRECTORY)
+LOGR_PAGES_PLUGIN_PATH = CdbPlugin.get_pages_plugin_path(LOGR_DIST_DIRECTORY)
 LOGR_JAVA_PLUGIN_PATH = CdbPlugin.get_java_plugin_path(LOGR_DIST_DIRECTORY)
 
 LOGR_INSTALL_PLUGIN_DIRECTORY = '%s/plugins' % LOGR_INSTALL_DIRECTORY
@@ -33,6 +34,7 @@ JAVA_PLUGIN_REGISTRAR_FILE_NAME = 'PluginRegistrar.java'
 class PluginManager():
     def __init__(self, LOGR_db_name='cdb', use_default_storage_directory=False):
         print('Using XHTML Dist Path %s' % LOGR_XHTML_PLUGIN_PATH)
+        print('Using Pages Dist Path %s' % LOGR_PAGES_PLUGIN_PATH)
         print('Using JAVA Dist Path %s' % LOGR_JAVA_PLUGIN_PATH)
         self.plugins = []
         if use_default_storage_directory:
@@ -82,9 +84,6 @@ class PluginManager():
         self.__prompt_plugin_action("Enter the number of plugin to save.", self.save_portal_plugin)
 
     def save_portal_plugin(self, selection):
-        if not os.path.exists(self.plugin_storage_directory):
-            os.mkdir(self.plug)
-
         if selection is not None:
             self.__save_portal_plugin(selection)
         else:
@@ -205,6 +204,8 @@ class PluginManager():
 
         plugin_names = xhtml_dirs
         plugin_names = self.__append_unique_names(plugin_names, java_dirs)
+        pages_dirs = self.__get_directories_in_path(LOGR_PAGES_PLUGIN_PATH)
+        plugin_names = self.__append_unique_names(plugin_names, pages_dirs)
 
         # Get saved plugins
         saved_is_plugin_names = self.__get_directories_in_path(self.plugin_storage_directory)
@@ -226,31 +227,21 @@ class PluginManager():
             header_after = '*' * width_after
             header_before = '*' * width_before
 
-        listItemFormat = '*%4s - %-' + str(width - 29) + 's %-6s %-12s*'
+        listItemFormat = '*%4s - %-' + str(width - 29) + 's %-6s %-6s %-5s*'
 
         print('\nSaved plugins are located in plug-in directory: %s' % self.plugin_storage_directory)
-        print('for xhtml, java (s = stored d=deployed)')
+        print('for xhtml, java, pages (s = stored d = deployed)')
 
         print("\n%s %s %s" % (header_before, title, header_after))
-        print(listItemFormat % ('#', 'Plugin Name', 'Xhtml', 'Java'))
+        print(listItemFormat % ('#', 'Plugin Name', 'Xhtml', 'Java', 'Pages'))
         column_header_seperator = '-' * (width-2)
         print('*%s*' % (column_header_seperator))
         for i in range(0, len(selection_list)):
             plugin = selection_list[i]
-            xhtml = ''
-            java = ''
-            if plugin.has_java():
-                java = 's'
-            if plugin.has_xhtml():
-                xhtml = 's'
-
-            if plugin.has_deployed_java():
-                java += 'd'
-            if plugin.has_deployed_xhtml():
-                xhtml += 'd'
-
-
-            print(listItemFormat % (str(i), plugin.plugin_name, xhtml, java))
+            xhtml = ('s' if plugin.has_xhtml() else '') + ('d' if plugin.has_deployed_xhtml() else '')
+            java = ('s' if plugin.has_java() else '') + ('d' if plugin.has_deployed_java() else '')
+            pages = ('s' if plugin.has_pages() else '') + ('d' if plugin.has_deployed_pages() else '')
+            print(listItemFormat % (str(i), plugin.plugin_name, xhtml, java, pages))
         print('*' * width)
 
 if __name__ == '__main__':
