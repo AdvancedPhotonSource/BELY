@@ -10,7 +10,7 @@ SUBDIRS = src
 
 .PHONY: help
 .PHONY: support support-mysql dev-config
-.PHONY: db backup db-dev deploy-web-portal undeploy-web-portal
+.PHONY: db backup db-dev test-db revert-test-db deploy-web-portal undeploy-web-portal
 .PHONY: db-dev backup-dev deploy-web-portal-dev undeploy-web-portal-dev
 .PHONY: prepare-release release-python-client
 .PHONY: mqtt-configuration configure-mqtt configure-mqtt-dev
@@ -31,7 +31,9 @@ help:
 	@echo ""
 	@echo "Database:"
 	@echo "  clean-db              Create a clean database with schema"
-	@echo "  test-db               Create a test database with test data"
+	@echo "  test-db               Install the test database (preserves the current DB by"
+	@echo "                        rename or backup; reverts when manual testing is done)"
+	@echo "  revert-test-db        Revert to the DB preserved by test-db/test"
 	@echo "  db                    Create the database (interactive)"
 	@echo "  backup                Backup the database"
 	@echo ""
@@ -45,8 +47,8 @@ help:
 	@echo "  undeploy-web-portal   Undeploy the web portal"
 	@echo ""
 	@echo "Testing:"
-	@echo "  test                  Run the full test suite (backs up DB, deploys test DB,"
-	@echo "                        runs tests, restores DB)"
+	@echo "  test                  Run the full test suite (preserves DB, deploys test DB,"
+	@echo "                        runs tests, reverts DB)"
 	@echo "  test-unit             Run the portal JUnit tests (Maven)"
 	@echo "  test-mqtt             Run the MQTT tests against the running portal and broker"
 	@echo "  test-plugins          Run plugin utility tests"
@@ -91,7 +93,10 @@ clean-db:
 	$(TOP)/sbin/bely_create_db.sh logr $(TOP)/db/sql/clean
 
 test-db:
-	$(TOP)/sbin/bely_create_db.sh logr $(TOP)/db/sql/test
+	$(TOP)/sbin/bely_test_db.sh
+
+revert-test-db:
+	$(TOP)/sbin/bely_revert_test_db.sh
 
 test:
 	$(TOP)/sbin/bely_test.sh

@@ -49,8 +49,11 @@ make dev-config
 # Create clean database with schema
 make clean-db
 
-# Create test database with test data
+# Install test database (preserves current DB by rename or backup; reverts when manual testing is done)
 make test-db
+
+# Revert to the DB preserved by test-db/test (if not reverted at the prompt)
+make revert-test-db
 
 # Backup database
 make backup
@@ -90,7 +93,7 @@ make deploy-web-portal-dev
 ### Running Tests
 
 ```bash
-# Full suite: optional DB backup, test DB, unit + API + Selenium (+ MQTT), optional restore
+# Full suite: preserve DB (rename or backup), test DB, unit + API + Selenium (+ MQTT), revert
 make test
 
 # Portal JUnit tests (Maven, no portal needed): tools/developer_tools/code_testing/BelyPortalTest

@@ -5,8 +5,8 @@
 
 #
 # Script to run tests for the BELY Portal and API
-# Optionally backs up the current database, deploys the test database, runs unit, API and
-# Selenium tests and restores the backup. To be used only within a development environment
+# Preserves the current database (rename or backup), deploys the test database, runs unit,
+# API and Selenium tests and reverts to the original. To be used only within a development environment
 # with BELY running in Payara.
 #
 # Environment:
@@ -17,29 +17,17 @@
 # $0
 #
 
-echo -n Database root password: 
-read -s db_password
-
 CURRENT_DIR=`pwd`
 MY_DIR=`dirname $0` && cd $MY_DIR && MY_DIR=`pwd`
 cd $MY_DIR/..
 LOGR_DIST_DIR=`pwd`
 cd $CURRENT_DIR
 
-printf "\nBack up the current database and restore it after testing? [Y/n] "
-read -r backup_response
+. $MY_DIR/lib/bely_test_db_lib.sh
 
-backup_database=1
-case "$backup_response" in
-    [Nn]*) backup_database=0 ;;
-    *)
-        $MY_DIR/bely_backup_db.sh
-        timestamp=`date +%Y%m%d`
-        LOGR_BACKUP_DIR=$LOGR_INSTALL_DIR/backup/logr/$timestamp
-        ;;
-esac
-
-yes $db_password | $MY_DIR/bely_create_db.sh logr $LOGR_DIST_DIR/db/sql/test || exit 1
+bely_read_db_password
+bely_preserve_db || exit 1
+bely_deploy_test_db || exit 1
 
 printf "\nRestart Payara so it uses the newly deployed test database, then press enter to continue..."
 read -r
@@ -73,15 +61,7 @@ pytest tests/ -n auto --dist loadfile --reruns 1 --reruns-delay 1 -rR -m "not mq
 printf "$PRINTF_HEADER" "Selenium MQTT"
 pytest tests/ -m mqtt -p no:xdist -rsR
 
-if [[ $backup_database == 1 ]]; then
-    printf "\n\nRestore the original database from the backup? [Y/n] "
-    read -r restore_response
-    case "$restore_response" in
-        [Nn]*) printf "The test database remains installed as logr.\n" ;;
-        *) yes $db_password | $MY_DIR/bely_create_db.sh logr $LOGR_BACKUP_DIR ;;
-    esac
-else
-    printf "\n\nBackup was skipped; the test database remains installed as logr.\n"
-fi
+printf "\n\n"
+bely_prompt_revert_db "Revert to the original database?"
 
 cd $CURRENT_DIR
