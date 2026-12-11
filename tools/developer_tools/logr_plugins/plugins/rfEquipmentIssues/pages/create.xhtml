@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/portalViewTemplate.xhtml">
+
+    <ui:param name="pathContextRoot" value="#{request.contextPath}" />
+    <ui:param name="issue" value="#{rfEquipmentIssueController}" />
+
+    <f:metadata>
+        <f:viewAction action="#{settingController.updateGlobalSettings()}" />
+        <f:viewAction action="#{rfEquipmentIssueController.initialize()}" />
+    </f:metadata>
+
+    <ui:define name="pageTitle"> - Record RF issue</ui:define>
+
+    <ui:define name="middleCenter">
+        <h2>Record RF Equipment Issue</h2>
+        <h:outputText rendered="#{not issue.available}"
+                      value="This form is unavailable. Sign in and open it from a logbook assigned to the RF equipment issues plugin." />
+        <h:form id="issueForm" rendered="#{issue.available}">
+            <p>Logbook type: <h:outputText value="#{issue.typeLabel}" /></p>
+            <p:messages id="messages" />
+            <fieldset>
+                <legend>Equipment Location</legend>
+                <p>Select the affected equipment in order from sector to equipment.</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem;">
+                    <div>
+                        <p:outputLabel for="sector" value="1. Sector" />
+                        <p:selectOneMenu id="sector" value="#{issue.sector}" style="width: 100%;">
+                            <f:selectItem itemLabel="Select a sector" noSelectionOption="true" />
+                            <f:selectItems value="#{issue.sectorOptions}" />
+                            <p:ajax process="@this" listener="#{issue.sectorChanged()}" resetValues="true"
+                                    update="cavity group equipment equipmentPath messages" />
+                        </p:selectOneMenu>
+                    </div>
+                    <div>
+                        <p:outputLabel for="cavity" value="2. Cavity" />
+                        <p:selectOneMenu id="cavity" value="#{issue.cavity}" disabled="#{empty issue.cavityOptions}"
+                                         style="width: 100%;">
+                            <f:selectItem itemLabel="Select a cavity" noSelectionOption="true" />
+                            <f:selectItems value="#{issue.cavityOptions}" />
+                            <p:ajax process="@this" listener="#{issue.cavityChanged()}" resetValues="true"
+                                    update="group equipment equipmentPath messages" />
+                        </p:selectOneMenu>
+                    </div>
+                    <div>
+                        <p:outputLabel for="group" value="3. Group" />
+                        <p:selectOneMenu id="group" value="#{issue.group}" disabled="#{empty issue.groupOptions}"
+                                         style="width: 100%;">
+                            <f:selectItem itemLabel="Select a group" noSelectionOption="true" />
+                            <f:selectItems value="#{issue.groupOptions}" />
+                            <p:ajax process="@this" listener="#{issue.groupChanged()}" resetValues="true"
+                                    update="equipment equipmentPath messages" />
+                        </p:selectOneMenu>
+                    </div>
+                    <div>
+                        <p:outputLabel for="equipment" value="4. Equipment" />
+                        <p:selectOneMenu id="equipment" value="#{issue.equipment}" disabled="#{empty issue.equipmentOptions}"
+                                         style="width: 100%;">
+                            <f:selectItem itemLabel="Select equipment" noSelectionOption="true" />
+                            <f:selectItems value="#{issue.equipmentOptions}" />
+                            <p:ajax process="@this" update="equipmentPath messages" />
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+                <p aria-live="polite">
+                    <strong>Selected Equipment Path:</strong>
+                    <h:outputText id="equipmentPath" value="#{issue.equipmentPath}" />
+                </p>
+            </fieldset>
+            <fieldset>
+                <legend>Issue Details</legend>
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <p:outputLabel for="status" value="Status" />
+                        <p:selectOneMenu id="status" value="#{issue.status}">
+                            <f:selectItems value="#{issue.statusOptions}" />
+                        </p:selectOneMenu>
+                    </div>
+                    <div>
+                        <p:outputLabel for="urgency" value="Urgency" />
+                        <p:selectOneMenu id="urgency" value="#{issue.urgency}">
+                            <f:selectItems value="#{issue.urgencyOptions}" />
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+                <p:outputLabel for="description" value="Issue Description" />
+                <p:inputTextarea id="description" value="#{issue.description}" rows="6" maxlength="8000"
+                                 style="display: block; box-sizing: border-box; width: 100%;" />
+            </fieldset>
+            <p>
+                <p:button value="Cancel" outcome="/views/itemDomainLogbook/list.xhtml">
+                    <f:param name="et" value="#{issue.typeId}" />
+                </p:button>
+                <p:commandButton value="Clear" action="#{issue.clear()}" process="@this" update="@form" resetValues="true" />
+                <p:commandButton value="Create Issue" disabled="true" />
+            </p>
+            <p>Preview only. Issue saving is not enabled yet.</p>
+        </h:form>
+    </ui:define>
+</ui:composition>
