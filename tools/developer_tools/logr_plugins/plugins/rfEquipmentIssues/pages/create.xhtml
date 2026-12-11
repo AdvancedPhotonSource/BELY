@@ -100,9 +100,9 @@ See LICENSE file.
                     <f:param name="et" value="#{issue.typeId}" />
                 </p:button>
                 <p:commandButton value="Clear" action="#{issue.clear()}" process="@this" update="@form" resetValues="true" />
-                <p:commandButton value="Create Issue" disabled="true" />
+                <p:commandButton value="Create Issue" action="#{issue.submit()}" process="@form"
+                                 update="messages equipmentPath" />
             </p>
-            <p>Preview only. Issue saving is not enabled yet.</p>
         </h:form>
     </ui:define>
 </ui:composition>
