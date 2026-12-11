@@ -77,13 +77,8 @@ The host is resolved in this order:
 Set it once with `config set`:
 
 ```bash
-bely-cli config set host https://tinkerbox.aps.anl.gov:8181/bely
+bely-cli config set host http://localhost:8080/bely
 ```
-
-> A convenience wrapper named `bely-cli-test` ships alongside the source; it presets
-> `BELY_HOST` to `https://tinkerbox.aps.anl.gov:8181/bely` before invoking `bely-cli`. The
-> examples in this README use `bely-cli` directly, so set the host (or export `BELY_HOST`)
-> as shown above.
 
 ## Shell completion
 
@@ -635,7 +630,7 @@ Set a single configuration field. `FIELD` is one of `host`, `user`, `editor`,
 
 ```bash
 bely-cli config set user alice
-bely-cli config set host https://tinkerbox.aps.anl.gov:8181/bely
+bely-cli config set host http://localhost:8080/bely
 bely-cli config set editor nano
 bely-cli config set token_path ~/.secrets/bely-token
 bely-cli config set theme nord
@@ -670,7 +665,7 @@ Shared `settings.yaml` (read-only). It can still hold per-user paths like `token
 because `~` expands to each user's own home directory:
 
 ```yaml
-host: https://tinkerbox.aps.anl.gov:8181/bely
+host: http://localhost:8080/bely
 token_path: ~/.config/bely/token
 setting_override_path: ~/.config/bely/overrides.yaml
 ```
@@ -685,7 +680,7 @@ user: alice
 
 ```bash
 # One-time setup
-bely-cli config set host https://tinkerbox.aps.anl.gov:8181/bely
+bely-cli config set host http://localhost:8080/bely
 bely-cli config set user alice
 
 # Discover available values
