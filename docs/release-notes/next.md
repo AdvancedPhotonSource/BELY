@@ -7,6 +7,7 @@
 - Upgrade the bundled libraries to the ComponentDB versions (Jackson 2.19, Swagger 2.2.52, POI 5.5, log4j 2.26, snakeyaml 2.6, commons libraries).
 - Deploy the MQTT connector `mqtt-rar` 1.0.0 with the new `make mqtt-configuration`, `make configure-mqtt` and `make configure-mqtt-dev` targets.
 - Port all plugins to Jakarta EE and PrimeFaces 16.
+- Allow plugins to provide routable `.xhtml` views under `pages/`, including custom logbook list and create pages configured by setting a logbook type's **Custom List** to `plugin:<pluginName>`, with an `exampleLogbookCreate` example plugin.
 - Development uses NetBeans 32 on JDK 25.
 
 ### Behaviour changes
@@ -52,7 +53,10 @@
 - Expand the REST API tests.
 - Add end-to-end MQTT tests.
 - Add Maven-based Java unit tests.
-- Add `make test` to run all test suites, plus `make test-unit` and `make test-mqtt`.
+- Add `make test` to run all test suites, plus `make test-unit`, `make test-mqtt` and `make test-plugins`.
+- Preserve the current database during `make test` and `make test-db` by renaming or backing it up, and add `make revert-test-db` and `sbin/bely_rename_db.sh` to restore it.
+- Add a brute-force Selenium stress test and unit/Selenium tests for the plugin framework and custom logbook lists.
+- Add developer documentation for the plugin framework.
 - Run the Java unit tests in GitHub Actions on JDK 25.
 - Update the Selenium tests for PrimeFaces 16 dialogs and paginators.
 
@@ -66,5 +70,6 @@
 - Remove log noise: file upload enctype warnings, missing-attachment EJB exceptions, PDF export and Excel export messages, and user role settings errors.
 - Fix an error when opening the search page from a bookmark or external link.
 - Fix local admin passwords set by `make clean-db` and `bely_set_user_password.sh` not being accepted by the portal.
+- Fix broken action links and header logo loading on plugin-hosted and nested views by using context-relative paths and JSF resource lookup.
 - Fix the SSL certificate script reading the wrong certificate file argument.
 - Fix backup and certificate scripts ignoring deployment configuration.
