@@ -5,5 +5,5 @@
 
 
 sbindir=`dirname $0` 
-$sbindir/bely_create_server_cert.sh httpd cdb.aps.anl.gov cdb@aps.anl.gov
+$sbindir/bely_create_server_cert.sh httpd localhost logr@aps.anl.gov
 

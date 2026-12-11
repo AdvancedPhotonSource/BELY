@@ -56,7 +56,7 @@ JAVA_HOME=$LOGR_SUPPORT_DIR/java/$LOGR_HOST_ARCH
 LOGR_WEB_SERVICE_HOST=`hostname -f`
 LOGR_DATE=`date +%Y.%m.%d`
 
-LOGR_REPOSITORY_URL=https://github.com/AdvancedPhotonSource/ComponentDB
+LOGR_REPOSITORY_URL=https://github.com/AdvancedPhotonSource/BELY
 LOGR_REPOSITORY_MILESTONES_PATH=/milestones
 LOGR_REPOSITORY_RELEASES_PATH=/releases
 

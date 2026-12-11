@@ -25,9 +25,6 @@ uv run pytest test/test_tui.py::FilterItemsTests::test_case_insensitive_substrin
                               # exercise an already-installed bely-cli instead.
 ```
 
-`./bely-cli-test` is a convenience wrapper that presets `BELY_HOST` to the tinkerbox test
-server before invoking the installed `bely-cli`.
-
 ## Dependency on the generated API client
 
 `bely-api` **is** published on PyPI, but `pyproject.toml` still points at the local
