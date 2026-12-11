@@ -15,9 +15,11 @@ See LICENSE file.
     <ui:param name="entityTypeTypeName" value="#{entityController.entityTypeTypeName}"/>
     
     <div class="actionButton">
-        <ui:include src="reusedParts/listAddButton.xhtml">
-            <ui:param name="viewName" value="TreeTable" />
-        </ui:include>
+        <ui:insert name="treeListAddButton">
+            <ui:include src="reusedParts/listAddButton.xhtml">
+                <ui:param name="viewName" value="TreeTable" />
+            </ui:include>
+        </ui:insert>
         
         <p:commandButton id="#{entityTypeName}ListTreeTableCustomizeDisplayButton" oncomplete="PF('#{entityTypeName}ListCustomizeDisplayDialogWidget').show()" alt="Customize List" styleClass="actionButtonRight" update="@form" icon="fa fa-wrench">
             <p:tooltip for="#{entityTypeName}ListTreeTableCustomizeDisplayButton" value="Customize list view."/>
@@ -42,7 +44,7 @@ See LICENSE file.
             </ui:include>
         </ui:insert>
 
-        <p:button id="#{entityTypeName}ListTreeTableViewGroupsButton" href="../#{entityTypeGroupName}/list.xhtml" rendered="#{entityController.entityHasGroups()}" alt="View Groups" icon="fa-fa-users" styleClass="actionButtonRight">
+        <p:button id="#{entityTypeName}ListTreeTableViewGroupsButton" href="#{request.contextPath}/views/#{entityTypeGroupName}/list.xhtml" rendered="#{entityController.entityHasGroups()}" alt="View Groups" icon="fa-fa-users" styleClass="actionButtonRight">
             <p:tooltip for="#{entityTypeName}ListTreeTableViewGroupsButton" value="View groups."/>
         </p:button>
         
