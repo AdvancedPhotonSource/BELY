@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                template="/views/itemDomainLogbook/private/templates/itemDomainLogbookListTemplate.xhtml">
+
+    <ui:param name="entityController" value="#{itemDomainLogbookController}" />
+    <ui:param name="pathContextRoot" value="#{request.contextPath}" />
+
+    <f:metadata>
+        <f:viewAction action="#{settingController.updateGlobalSettings()}" />
+        <f:viewAction action="#{itemDomainLogbookController.processPreRenderPluginList('exampleLogbookCreate')}"
+                      onPostback="true" immediate="true" />
+    </f:metadata>
+
+    <ui:define name="listAddButton">
+        <ui:include src="/views/plugins/private/exampleLogbookCreate/item/addButton.xhtml" />
+    </ui:define>
+
+    <ui:define name="treeListAddButton">
+        <ui:include src="/views/plugins/private/exampleLogbookCreate/item/addButton.xhtml" />
+    </ui:define>
+</ui:composition>

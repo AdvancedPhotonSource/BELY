@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui">
+    <p:button value="Add" icon="fa fa-plus" rendered="#{displayAddButton}"
+              outcome="/views/plugins/pages/exampleLogbookCreate/create.xhtml">
+        <f:param name="et" value="#{itemDomainLogbookController.pluginListTypeId}" />
+    </p:button>
+</ui:composition>

@@ -124,3 +124,23 @@ def test_pages_lifecycle(tmp_path, monkeypatch, capsys):
     assert (restored / "myPlugin/pages/create.xhtml").read_text() == "create"
     manager.plugins[0].remove_plugin_from_distribution()
     assert not deployed.exists()
+
+
+def test_example_logbook_views_deploy_together(plugins_dir, tmp_path):
+    from pathlib import Path
+    from xml.etree import ElementTree
+
+    plugin = CdbPlugin("exampleLogbookCreate", plugins_dir, tmp_path / "dist")
+    plugin.copy_plugin_to_distribution()
+    pages = Path(plugin.deploy_pages_path)
+    fragments = Path(plugin.deploy_xhtml_path)
+    assert (pages / "create.xhtml").is_file()
+    list_view = ElementTree.parse(pages / "list.xhtml")
+    include_paths = {
+        element.attrib["name"]: element[0].attrib["src"]
+        for element in list_view.findall("{jakarta.faces.facelets}define")
+    }
+    private_root = "/views/plugins/private/exampleLogbookCreate/"
+    for slot in ("listAddButton", "treeListAddButton"):
+        assert include_paths[slot].startswith(private_root)
+        assert (fragments / include_paths[slot].removeprefix(private_root)).is_file()

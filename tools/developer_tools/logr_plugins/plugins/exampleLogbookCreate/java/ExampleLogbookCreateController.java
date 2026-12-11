@@ -6,11 +6,8 @@ package gov.anl.aps.logr.portal.plugins.support.exampleLogbookCreate;
 
 import gov.anl.aps.logr.portal.controllers.ItemControllerExtensionHelper;
 import gov.anl.aps.logr.portal.controllers.ItemDomainLogbookController;
-import gov.anl.aps.logr.portal.model.db.beans.EntityTypeFacade;
-import gov.anl.aps.logr.portal.model.db.entities.Domain;
 import gov.anl.aps.logr.portal.model.db.entities.EntityType;
 import gov.anl.aps.logr.portal.utilities.SessionUtility;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
@@ -22,10 +19,7 @@ import java.io.Serializable;
 public class ExampleLogbookCreateController extends ItemControllerExtensionHelper implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    private static final String CUSTOM_LIST = "plugin:exampleLogbookCreate";
-
-    @EJB
-    private EntityTypeFacade entityTypeFacade;
+    private static final String PLUGIN_NAME = "exampleLogbookCreate";
 
     private Integer typeId;
     private String typeLabel;
@@ -62,12 +56,9 @@ public class ExampleLogbookCreateController extends ItemControllerExtensionHelpe
 
     private boolean validateAccess() {
         typeLabel = null;
-        if (getItemController().canCurrentUserCreate() && typeId != null && typeId > 0) {
-            EntityType type = entityTypeFacade.find(typeId);
-            if (type != null && !type.getIsInternal() && !type.isHasChildren()
-                    && CUSTOM_LIST.equals(type.getCustomListUrl())
-                    && type.getAllowedDomainList().stream().map(Domain::getId)
-                            .anyMatch(getItemController().getDomainId()::equals)) {
+        if (getItemController().canCurrentUserCreate()) {
+            EntityType type = getItemController().findPluginListType(typeId, PLUGIN_NAME);
+            if (type != null) {
                 typeLabel = type.getDisplayName();
                 return true;
             }
