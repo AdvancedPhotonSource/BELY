@@ -10,7 +10,7 @@ See LICENSE file.
                 xmlns:f="jakarta.faces.core">
     
     <p:button id="#{entityTypeName}#{viewName}ViewTypesButton"               
-              href="../#{entityTypeTypeName}/list.xhtml" 
+              href="#{request.contextPath}/views/#{entityTypeTypeName}/list.xhtml"
               rendered="#{entityController.entityHasTypes()}" 
               alt="View #{entityController.entityEntityTypeName}" 
               icon="fa fa-info" styleClass="actionButtonRight">
@@ -18,7 +18,7 @@ See LICENSE file.
     </p:button>
 
     <p:button id="#{entityTypeName}#{viewName}ViewCategoriesButton" 
-              href="../#{entityTypeCategoryName}/list.xhtml" 
+              href="#{request.contextPath}/views/#{entityTypeCategoryName}/list.xhtml"
               rendered="#{entityController.entityHasCategories()}" 
               alt="View #{entityController.entityEntityCategoryName}" 
               icon="fa fa-info" styleClass="actionButtonRight">
