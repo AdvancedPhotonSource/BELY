@@ -54,6 +54,7 @@ import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.net.MalformedURLException;
 import java.util.ArrayList;
 
 import java.util.Date;
@@ -150,6 +151,9 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
     // Entity type url parameter requesting every logbook type. 
     private static final int FULL_LIST_ET_ID = -1;
     private static final String FULL_LIST_URL = "fullList";
+    private static final String PLUGIN_LIST_PREFIX = "plugin:";
+    private static final String PLUGIN_PAGES_ROOT = "/views/plugins/pages/";
+    private static final String PLUGIN_LIST_TYPE_KEY = ItemDomainLogbookController.class.getName() + ".pluginListType";
     private static final String FULL_LIST_PAGE_TITLE = "All Log Documents";
 
     private static final String LOGBOOK_SETTINGS_SHOW_TIMESTAMP_KEY = LogDocumentSettings.showTimestampKey.getValue();
@@ -828,12 +832,18 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
             return;
         }
 
-        currentEntityType = entityType;
-        ItemDomainLogbookLazyDataModel itemLazyDataModel = getItemLazyDataModel();
-        String entityTypeName = entityType.getName();
-        itemLazyDataModel.setCurrentEntityType(entityTypeName);
+        selectListType(entityType);
 
-        String redirect = getListRedirectForEntityType(entityType, false, false);
+        redirectToList(getListRedirectForEntityType(entityType, false, false));
+    }
+
+    private void selectListType(EntityType entityType) {
+        currentEntityType = entityType;
+        fullListMode = false;
+        getItemLazyDataModel().setCurrentEntityType(entityType.getName());
+    }
+
+    private void redirectToList(String redirect) {
         try {
             SessionUtility.redirectTo(redirect);
         } catch (IOException ex) {
@@ -843,21 +853,111 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
     }
 
     private String getListRedirectForEntityType(EntityType entityType, boolean includeETURLParam, boolean skipCustomURL) {
-        String listUrl = null;
-        if (!skipCustomURL) {
-            listUrl = entityType.getCustomListUrl();
-        }
-        if (listUrl == null) {
-            listUrl = "list";
-            if (includeETURLParam) {
-                listUrl += String.format("?et=%d", entityType.getId());
+        String setting = skipCustomURL ? null : entityType.getCustomListUrl();
+        if (setting != null && setting.startsWith(PLUGIN_LIST_PREFIX)) {
+            String pluginView = resolvePluginListView(setting);
+            if (pluginView != null) {
+                return pluginView + "?et=" + entityType.getId();
             }
+            includeETURLParam = true;
+            setting = null;
         }
+        if (setting == null || setting.isBlank()) {
+            return getDomainPath() + "/list" + (includeETURLParam ? "?et=" + entityType.getId() : "");
+        }
+        return getDomainPath() + "/" + setting;
+    }
 
-        String redirect = String.format("%s/%s", getDomainPath(), listUrl);
+    private String resolvePluginListView(String setting) {
+        if (setting == null || !setting.startsWith(PLUGIN_LIST_PREFIX) || setting.length() > 64) {
+            return null;
+        }
+        String pluginName = setting.substring(PLUGIN_LIST_PREFIX.length());
+        if (!pluginName.matches("[A-Za-z0-9_][A-Za-z0-9_-]*")) {
+            return null;
+        }
+        String view = PLUGIN_PAGES_ROOT + pluginName + "/list.xhtml";
+        try {
+            return FacesContext.getCurrentInstance().getExternalContext().getResource(view) == null ? null : view;
+        } catch (MalformedURLException ex) {
+            return null;
+        }
+    }
 
-        return redirect;
+    private static Integer parseListTypeId(String value) {
+        try {
+            return Integer.valueOf(value);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
 
+    private boolean isLogbookListType(EntityType type) {
+        return type != null && !type.getIsInternal()
+                && type.getAllowedDomainList().stream().anyMatch(domain -> getDomainId().equals(domain.getId()));
+    }
+
+    public EntityType findPluginListType(Integer typeId, String pluginName) {
+        if (typeId == null || typeId <= 0) {
+            return null;
+        }
+        EntityType type = entityTypeFacade.find(typeId);
+        if (!isLogbookListType(type) || type.isHasChildren()
+                || !(PLUGIN_LIST_PREFIX + pluginName).equals(type.getCustomListUrl())) {
+            return null;
+        }
+        return type;
+    }
+
+    public void processPreRenderPluginList(String pluginName) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        Integer typeId = context.isPostback() ? getPluginListTypeId()
+                : parseListTypeId(SessionUtility.getRequestParameterValue("et"));
+        EntityType type = findPluginListType(typeId, pluginName);
+        if (type == null || !SessionUtility.getCurrentViewId().equals(resolvePluginListView(type.getCustomListUrl()))) {
+            handleInvalidSessionRequest("This plugin list is not assigned to the requested logbook type.");
+            return;
+        }
+        context.getViewRoot().getViewMap().put(PLUGIN_LIST_TYPE_KEY, typeId);
+        super.processPreRenderList();
+        selectListType(type);
+        getItemLazyDataModel().refreshDataModel();
+    }
+
+    public Integer getPluginListTypeId() {
+        Map<String, Object> viewMap = FacesContext.getCurrentInstance().getViewRoot().getViewMap(false);
+        return viewMap == null ? null : (Integer) viewMap.get(PLUGIN_LIST_TYPE_KEY);
+    }
+
+    private boolean isPluginListView() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        return context != null && context.getViewRoot() != null
+                && context.getViewRoot().getViewId().startsWith(PLUGIN_PAGES_ROOT)
+                && getPluginListTypeId() != null;
+    }
+
+    @Override
+    public String prepareList() {
+        String outcome = super.prepareList();
+        if (isPluginListView()) {
+            return getDomainPath() + "/list.xhtml?faces-redirect=true&et=" + getPluginListTypeId();
+        }
+        return outcome;
+    }
+
+    @Override
+    public String edit() {
+        String outcome = super.edit();
+        return isPluginListView() ? getDomainPath() + "/edit.xhtml?faces-redirect=true" : outcome;
+    }
+
+    @Override
+    public String templateList() {
+        return isPluginListView() ? getDomainPath() + "/templateList.xhtml?faces-redirect=true" : super.templateList();
+    }
+
+    private static String listViewPath(String url) {
+        return url.split("\\?", 2)[0].replaceFirst("\\.xhtml$", "");
     }
 
     @Override
@@ -870,17 +970,23 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
         String currentEntityTypeIdStr = SessionUtility.getRequestParameterValue("et");
 
         if (currentEntityTypeIdStr != null) {
-            // Load up entityTypeId that was specified. 
-            int etId = Integer.parseInt(currentEntityTypeIdStr);
-
-            if (etId == FULL_LIST_ET_ID) {
-                // Request for log documents of every logbook type. 
+            Integer etId = parseListTypeId(currentEntityTypeIdStr);
+            if (Objects.equals(etId, FULL_LIST_ET_ID)) {
                 redirectToFullList();
                 return;
             }
-
-            EntityType et = entityTypeFacade.find(etId);
-            redirectToEntityTypeList(et);
+            EntityType type = etId != null && etId > 0 ? entityTypeFacade.find(etId) : null;
+            if (!isLogbookListType(type)) {
+                handleInvalidSessionRequest("Invalid logbook type.");
+                return;
+            }
+            String target = getListRedirectForEntityType(type, false, false);
+            if (type.isHasChildren() || !listViewPath(SessionUtility.getCurrentViewId()).equals(listViewPath(target))) {
+                redirectToEntityTypeList(type);
+                return;
+            }
+            selectListType(type);
+            getItemLazyDataModel().refreshDataModel();
             return;
         } else if (itemLazyDataModel == null && lastEntityType != null) {
             // EntitytypeId was not specified and list was reset. 
@@ -902,11 +1008,10 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
         }
 
         // Redirect if user has wrong base page URL for currentEntityType. 
-        String viewId = SessionUtility.getCurrentViewId();
-        viewId = viewId.replace(".xhtml", "");
         String redirect = getListRedirectForEntityType(currentEntityType, false, false);
-        if (!viewId.equals(redirect)) {
+        if (!listViewPath(SessionUtility.getCurrentViewId()).equals(listViewPath(redirect))) {
             redirectToEntityTypeList(currentEntityType);
+            return;
         }
 
         ItemDomainLogbookLazyDataModel dataModel = getItemLazyDataModel();

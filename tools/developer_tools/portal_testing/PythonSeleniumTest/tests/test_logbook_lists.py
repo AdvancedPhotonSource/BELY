@@ -8,6 +8,10 @@ Logbook document lists: load, filter, sort, paginate, open a document. Read-only
 Logbook lists set listExportable=false, so xls export is covered on other lists (T3).
 """
 
+from urllib.parse import urlsplit
+
+from selenium.webdriver.common.by import By
+
 from belySeleniumModules import logbook
 from belySeleniumModules.logbook import Logbook
 from tests.base import BelyPortalTestCase
@@ -36,6 +40,31 @@ class LogbookListTest(BelyPortalTestCase):
                 self.logbook.open_list(list_path)
                 self.assertIn(title, self.logbook.page_title())
                 self.assertIn('Name', self.logbook.list_column_headers())
+
+    def test_permalinks_route_to_builtin_lists(self):
+        cases = (
+            (5, 'list', 'Sandbox Log Document List'),
+            (4, 'opsList', 'Operations Log Document List'),
+            (7, 'studiesList', 'SR Studies Log Document List'),
+            (2, 'studiesList', 'SR Studies Log Document List'),  # Machine Studies → first child
+            (-1, 'fullList', 'All Log Documents'),
+        )
+        for type_id, view, title in cases:
+            with self.subTest(type_id=type_id):
+                self.logbook.open_list(f'{logbook.LOGBOOK_VIEWS}/list?et={type_id}')
+                path = urlsplit(self.driver.current_url).path.removesuffix('.xhtml')
+                self.assertTrue(path.endswith(f'/{logbook.LOGBOOK_VIEWS}/{view}'), path)
+                self.assertEqual(title, self.logbook.page_title())
+
+    def test_invalid_permalink_does_not_reuse_previous_type(self):
+        for type_id in ('bogus', '2147483647'):
+            with self.subTest(type_id=type_id):
+                self.logbook.open_list(logbook.SANDBOX_LIST)
+                self.driver.get(f'{self.PORTAL_URL}/{logbook.LOGBOOK_VIEWS}/list?et={type_id}')
+                path = urlsplit(self.driver.current_url).path.removesuffix('.xhtml')
+                self.assertTrue(path.endswith('/views/error/invalidRequest'), path)
+                self.assertIn('Invalid Request', self.driver.title)
+                self.assertFalse(self.driver.find_elements(By.ID, logbook.LIST_TABLE))
 
     def test_full_list_shows_logbook_column(self):
         self.logbook.open_list(logbook.FULL_LIST)
