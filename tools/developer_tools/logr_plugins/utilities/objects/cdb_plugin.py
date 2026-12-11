@@ -6,6 +6,7 @@ See LICENSE file.
 
 import os
 from pathlib import Path
+import re
 import shutil
 from ..plugin_configuration import PluginConfiguration
 
@@ -56,6 +57,14 @@ class CdbPlugin():
         if self.has_xhtml():
             shutil.copytree(self.xhtml_path, self.deploy_xhtml_path)
         self.__replace_pages(self.pages_path, self.deploy_pages_path)
+
+    def get_deployed_custom_list_value(self):
+        value = f'plugin:{self.plugin_name}'
+        # Match the portal's Custom List name and length checks.
+        if len(value) <= 64 and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]*', self.plugin_name):
+            if self.has_deployed_pages() and Path(self.deploy_pages_path, 'list.xhtml').is_file():
+                return value
+        return None
 
     def save_plugin_to_saved_plugins_directory(self):
         if not (self.has_deployed_java() or self.has_deployed_xhtml() or self.has_deployed_pages()):
