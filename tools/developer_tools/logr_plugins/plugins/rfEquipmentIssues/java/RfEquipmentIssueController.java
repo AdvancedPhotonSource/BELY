@@ -11,6 +11,7 @@ import gov.anl.aps.logr.portal.controllers.utilities.ItemDomainLogbookController
 import gov.anl.aps.logr.portal.model.db.entities.EntityType;
 import gov.anl.aps.logr.portal.model.db.entities.ItemDomainLogbook;
 import gov.anl.aps.logr.portal.model.db.entities.UserInfo;
+import gov.anl.aps.logr.portal.plugins.support.rfEquipmentIssues.RfEquipmentIssueMetadata.Field;
 import gov.anl.aps.logr.portal.utilities.SessionUtility;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -18,6 +19,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -82,6 +84,9 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
             draft = (ItemDomainLogbook) utility.createEntityInstance(user);
             draft = utility.completeCreateEntityInstance(draft, type, user, false);
             draft.setName(createTitle(path));
+            RfEquipmentIssueMetadata.attach(utility, draft, user, path, Map.of(
+                    Field.STATUS, status, Field.URGENCY, urgency, Field.SECTOR, sector,
+                    Field.CAVITY, cavity, Field.GROUP, group, Field.EQUIPMENT, equipment));
             draft.addLogEntry(formatEntry(path, status, urgency, description), user);
             getItemController().performCreateOperations(draft, true);
         } catch (CdbException ex) {
