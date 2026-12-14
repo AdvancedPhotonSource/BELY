@@ -909,6 +909,23 @@ public class ItemDomainLogbookController extends ItemController<ItemDomainLogboo
         return type;
     }
 
+    /**
+     * Whether the current document's primary type is assigned to the plugin via Custom List;
+     * guards plugin sections on the stock document view.
+     */
+    public boolean isPluginDocumentView(String pluginName) {
+        ItemDomainLogbook document = getCurrent();
+        if (document == null || pluginName == null || Boolean.TRUE.equals(document.getIsItemTemplate())) {
+            return false;
+        }
+        List<EntityType> types = document.getEntityTypeList();
+        // Same primary type Back to List navigates to.
+        EntityType type = types == null || types.isEmpty() ? null : types.get(0);
+        // Check the assignment first so unrelated documents skip the domain lookup.
+        return type != null && (PLUGIN_LIST_PREFIX + pluginName).equals(type.getCustomListUrl())
+                && !type.isHasChildren() && isLogbookListType(type);
+    }
+
     public void processPreRenderPluginList(String pluginName) {
         FacesContext context = FacesContext.getCurrentInstance();
         Integer typeId = context.isPostback() ? getPluginListTypeId()
