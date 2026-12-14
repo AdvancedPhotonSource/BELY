@@ -4,7 +4,6 @@
  */
 package gov.anl.aps.logr.portal.plugins.support.rfEquipmentIssues;
 
-import gov.anl.aps.logr.portal.model.db.beans.PropertyTypeFacade;
 import gov.anl.aps.logr.portal.model.db.entities.Item;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyType;
 import jakarta.enterprise.context.RequestScoped;
@@ -37,7 +36,7 @@ public class RfEquipmentIssueList {
 
     private PropertyType getStoredType() {
         if (!typeLoaded) {
-            type = PropertyTypeFacade.getInstance().findByName(RfEquipmentIssueMetadata.TYPE_NAME);
+            type = RfEquipmentIssueMetadata.findStoredType();
             typeLoaded = true;
         }
         return type;

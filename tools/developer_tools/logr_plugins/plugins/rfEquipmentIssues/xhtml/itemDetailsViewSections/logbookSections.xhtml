@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<!-- RF summary above the entries; rendered by the core only for documents assigned to plugin:rfEquipmentIssues. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui">
+    <p:panel id="rfEquipmentIssueSummary" header="RF Equipment Issue"
+             style="clear: both; margin: 0.5em 0"
+             rendered="#{rfEquipmentIssueView.hasSummary(itemObject)}">
+        <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank">
+            <h:outputLabel value="Equipment path" styleClass="entityDataEmphasizedLabel" />
+            <h:outputText id="rfEquipmentPath" value="#{rfEquipmentIssueView.getEquipmentPath(itemObject)}" />
+
+            <h:outputLabel value="Status" styleClass="entityDataEmphasizedLabel" />
+            <h:outputText id="rfStatus" value="#{rfEquipmentIssueView.getStatus(itemObject)}" />
+
+            <h:outputLabel value="Urgency" styleClass="entityDataEmphasizedLabel" />
+            <h:outputText id="rfUrgency" value="#{rfEquipmentIssueView.getUrgency(itemObject)}" />
+        </p:panelGrid>
+    </p:panel>
+</ui:composition>

@@ -56,17 +56,30 @@ final class RfEquipmentIssueMetadata {
         }
     }
 
-    static String getStoredValue(Item item, Integer propertyTypeId, String key) {
+    static PropertyType findStoredType() {
+        return PropertyTypeFacade.getInstance().findByName(TYPE_NAME);
+    }
+
+    // The full list includes internal values; the stock display list hides them.
+    static PropertyValue findProperty(Item item, Integer propertyTypeId) {
         List<PropertyValue> properties = item == null ? null : item.getPropertyValueList();
         if (properties != null && propertyTypeId != null) {
             for (PropertyValue property : properties) {
                 if (property.getPropertyType() != null && propertyTypeId.equals(property.getPropertyType().getId())) {
-                    String value = property.getPropertyMetadataValueForKey(key);
-                    return value == null ? "" : value;
+                    return property;
                 }
             }
         }
-        return "";
+        return null;
+    }
+
+    static String getStoredValue(Item item, Integer propertyTypeId, String key) {
+        return getStoredValue(findProperty(item, propertyTypeId), key);
+    }
+
+    static String getStoredValue(PropertyValue property, String key) {
+        String value = property == null ? null : property.getPropertyMetadataValueForKey(key);
+        return value == null ? "" : value;
     }
 
     private static PropertyType findOrCreate(ItemDomainLogbookControllerUtility utility, UserInfo user) throws CdbException {
