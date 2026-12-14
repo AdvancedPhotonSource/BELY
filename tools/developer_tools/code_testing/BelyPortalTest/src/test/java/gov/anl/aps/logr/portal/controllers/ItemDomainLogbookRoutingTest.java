@@ -4,11 +4,13 @@
  */
 package gov.anl.aps.logr.portal.controllers;
 
+import gov.anl.aps.logr.portal.constants.EntityTypeName;
 import gov.anl.aps.logr.portal.controllers.settings.ItemDomainLogbookSettings;
 import gov.anl.aps.logr.portal.model.ItemDomainLogbookLazyDataModel;
 import gov.anl.aps.logr.portal.model.db.beans.EntityTypeFacade;
 import gov.anl.aps.logr.portal.model.db.entities.Domain;
 import gov.anl.aps.logr.portal.model.db.entities.EntityType;
+import gov.anl.aps.logr.portal.model.db.entities.ItemDomainLogbook;
 import jakarta.faces.component.UIViewRoot;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.ExternalContextWrapper;
@@ -16,6 +18,7 @@ import jakarta.faces.context.FacesContextWrapper;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -114,8 +117,53 @@ public class ItemDomainLogbookRoutingTest {
         }
     }
 
+    @Test
+    public void documentViewSectionShowsOnlyForTheAssignedPlugin() {
+        openDocument("plugin:exampleLogbookCreate");
+
+        assertTrue(controller.isPluginDocumentView("exampleLogbookCreate"));
+        assertFalse(controller.isPluginDocumentView("otherPlugin"));
+        assertFalse(controller.isPluginDocumentView(null));
+    }
+
+    @Test
+    public void documentViewSectionHiddenForUnassignedTypes() {
+        for (String customList : Arrays.asList(null, "", "opsList", "studiesList", "plugin:", "exampleLogbookCreate")) {
+            openDocument(customList);
+            assertFalse(customList, controller.isPluginDocumentView("exampleLogbookCreate"));
+        }
+        controller.setCurrent(null);
+        assertFalse(controller.isPluginDocumentView("exampleLogbookCreate"));
+    }
+
+    @Test
+    public void documentViewSectionHiddenForTemplatesParentAndForeignTypes() {
+        ItemDomainLogbook document = openDocument("plugin:exampleLogbookCreate");
+        EntityType primary = document.getEntityTypeList().get(0);
+        document.setEntityTypeListFromApi(List.of(primary, new EntityType(9, EntityTypeName.template.getValue())));
+        assertFalse(controller.isPluginDocumentView("exampleLogbookCreate"));
+
+        document = openDocument("plugin:exampleLogbookCreate");
+        document.getEntityTypeList().get(0).setEntityTypeChildren(List.of(new EntityType(9, "child")));
+        assertFalse(controller.isPluginDocumentView("exampleLogbookCreate"));
+
+        document = openDocument("plugin:exampleLogbookCreate");
+        document.getEntityTypeList().get(0).setAllowedDomainList(List.of());
+        assertFalse(controller.isPluginDocumentView("exampleLogbookCreate"));
+    }
+
+    private ItemDomainLogbook openDocument(String customList) {
+        controller.putType(6, "documentType", customList);
+        ItemDomainLogbook document = new ItemDomainLogbook();
+        document.setId(42);
+        document.setEntityTypeListFromApi(List.of(controller.types.get(6)));
+        controller.setCurrent(document);
+        return document;
+    }
+
     private static final class TestController extends ItemDomainLogbookController {
         private final Map<Integer, EntityType> types = new HashMap<>();
+        private ItemDomainLogbook currentDocument;
         private final Domain logbookDomain = new Domain();
         private Integer lookedUpTypeId;
         private String invalidRequest;
@@ -153,6 +201,16 @@ public class ItemDomainLogbookRoutingTest {
         @Override
         public String getDomainPath() {
             return LOGBOOK;
+        }
+
+        @Override
+        public ItemDomainLogbook getCurrent() {
+            return currentDocument;
+        }
+
+        @Override
+        public void setCurrent(ItemDomainLogbook current) {
+            currentDocument = current;
         }
 
         @Override

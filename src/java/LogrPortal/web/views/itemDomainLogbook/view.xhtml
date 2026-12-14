@@ -154,6 +154,9 @@ See LICENSE file.
                                offIcon="pi pi-sort-amount-down" 
                                onchange="reversedLogsToggled()"/>
 
+        <!-- Sections from the plugin assigned through the document type's Custom List. -->
+        <ui:include src="../plugins/private/logbookDetailsViewSections.xhtml" />
+
         <p:panel header="Log Entries" 
                  id="#{entityTypeName}ViewLogEntriesPanel"
                  rendered="#{entityController.entityDisplayItemLogs and false}"
