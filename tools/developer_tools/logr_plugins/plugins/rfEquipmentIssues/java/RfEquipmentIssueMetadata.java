@@ -12,6 +12,7 @@ import gov.anl.aps.logr.portal.controllers.utilities.ItemDomainLogbookController
 import gov.anl.aps.logr.portal.controllers.utilities.PropertyTypeControllerUtility;
 import gov.anl.aps.logr.portal.model.db.beans.PropertyTypeFacade;
 import gov.anl.aps.logr.portal.model.db.entities.Domain;
+import gov.anl.aps.logr.portal.model.db.entities.Item;
 import gov.anl.aps.logr.portal.model.db.entities.ItemDomainLogbook;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyType;
 import gov.anl.aps.logr.portal.model.db.entities.PropertyTypeMetadata;
@@ -53,6 +54,19 @@ final class RfEquipmentIssueMetadata {
         for (Field field : FIELDS) {
             property.setPropertyMetadataValue(field.getKey(), values.get(field));
         }
+    }
+
+    static String getStoredValue(Item item, Integer propertyTypeId, String key) {
+        List<PropertyValue> properties = item == null ? null : item.getPropertyValueList();
+        if (properties != null && propertyTypeId != null) {
+            for (PropertyValue property : properties) {
+                if (property.getPropertyType() != null && propertyTypeId.equals(property.getPropertyType().getId())) {
+                    String value = property.getPropertyMetadataValueForKey(key);
+                    return value == null ? "" : value;
+                }
+            }
+        }
+        return "";
     }
 
     private static PropertyType findOrCreate(ItemDomainLogbookControllerUtility utility, UserInfo user) throws CdbException {

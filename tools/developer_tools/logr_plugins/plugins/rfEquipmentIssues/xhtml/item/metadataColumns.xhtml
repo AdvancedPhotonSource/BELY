@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright (c) UChicago Argonne, LLC. All rights reserved.
+See LICENSE file.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:c="jakarta.tags.core"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui">
+    <c:forEach items="#{rfEquipmentIssueList.keys}" var="rfKey">
+        <p:column id="rfMetadata#{rfKey}" headerText="#{rfKey}" rendered="#{rfEquipmentIssueList.isStoredKey(rfKey)}">
+            <h:outputText value="#{rfEquipmentIssueList.getValue(itemListObject, rfKey)}" />
+        </p:column>
+    </c:forEach>
+</ui:composition>
