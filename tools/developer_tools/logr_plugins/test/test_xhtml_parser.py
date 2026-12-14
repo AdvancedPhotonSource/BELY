@@ -11,6 +11,7 @@ from utilities.plugin_xhtml_parser import (
     PluginXhtmlParser,
     ABOUT_PAGE_PLUGIN_DIALOGS_XHTML_FILENAME,
     ABOUT_PAGE_PLUGIN_LINKS_XHTML_FILENAME,
+    ITEM_DOMAIN_LOGBOOK_DETAIL_VIEW_SECTIONS,
     UI_INCLUDE_SYNTAX,
 )
 
@@ -97,3 +98,40 @@ class TestGenerateXhtmlFilesContents:
         for filename, content in result.items():
             assert "<ui:composition" in content
             assert "<ui:include" not in content
+
+
+class TestLogbookViewSections:
+    """Tests for the guarded logbook document view section hook."""
+
+    def _write_section(self, xhtml_base, plugin_name):
+        section_dir = os.path.join(xhtml_base, plugin_name, "itemDetailsViewSections")
+        os.makedirs(section_dir)
+        with open(os.path.join(section_dir, "logbookSections.xhtml"), "w") as f:
+            f.write("<ui:composition/>")
+
+    def test_sections_are_guarded_by_plugin_assignment(self, tmp_path):
+        dist_dir = tmp_path / "dist"
+        xhtml_base = CdbPlugin.get_xhtml_plugin_path(str(dist_dir))
+        self._write_section(xhtml_base, "withSection")
+        os.makedirs(os.path.join(xhtml_base, "withoutSection"))
+        plugins = [CdbPlugin(name, str(tmp_path / "plugins"), str(dist_dir))
+                   for name in ("withSection", "withoutSection")]
+
+        content = PluginXhtmlParser(xhtml_base).generate_xhtml_files_contents(plugins)[
+            ITEM_DOMAIN_LOGBOOK_DETAIL_VIEW_SECTIONS]
+
+        assert ("<ui:fragment rendered=\"#{itemDomainLogbookController"
+                ".isPluginDocumentView('withSection')}\">") in content
+        assert '<ui:include src="withSection/itemDetailsViewSections/logbookSections.xhtml"/>' in content
+        assert content.count("<ui:include") == 1
+        assert "withoutSection" not in content
+
+    def test_no_sections_generates_empty_aggregator(self, tmp_path):
+        xhtml_base = str(tmp_path / "xhtml_plugins")
+        os.makedirs(xhtml_base)
+
+        content = PluginXhtmlParser(xhtml_base).generate_xhtml_files_contents([])[
+            ITEM_DOMAIN_LOGBOOK_DETAIL_VIEW_SECTIONS]
+
+        assert "<ui:composition" in content
+        assert "<ui:fragment" not in content

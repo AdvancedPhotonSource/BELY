@@ -18,6 +18,7 @@ ITEM_DOMAIN_MACHINE_DESIGN_DETAIL_VIEW_SECTIONS = 'itemMachineDesignDetailsViewS
 ITEM_DOMAIN_MACHINE_DESIGN_INVENTORY_DETAIL_VIEW_SECTIONS = 'itemMachineDesignInventoryDetailsViewSections.xhtml'
 ITEM_DOMAIN_MACHINE_DESIGN_DELETED_ITEMS_DETAIL_VIEW_SECTIONS = 'itemMachineDesignDeletedItemsDetailsViewSections.xhtml'
 ITEM_DOMAIN_APP_ITEMS_DETAIL_VIEW_SECTIONS = 'appDetailsViewSections.xhtml'
+ITEM_DOMAIN_LOGBOOK_DETAIL_VIEW_SECTIONS = 'logbookDetailsViewSections.xhtml'
 PROPERTY_INFO_ACTION_DIALOGS_XHTML_FILENAME = 'propertyInfoActionDialogs.xhtml'
 PROPERTY_EDIT_LIST_SUPPORT_FILENAME = 'propertyEditListSupport.xhtml'
 PROPERTY_EDIT_OBJECT_SUPPORT_FILENAME = 'propertyEditObjectSupport.xhtml'
@@ -45,6 +46,7 @@ PLUGIN_ITEM_DOMAIN_MACHINE_DESIGN_VIEW_SECTION_PATH = '%s/itemMachineDesignSecti
 PLUGIN_ITEM_DOMAIN_MACHINE_DESIGN_INVENTORY_VIEW_SECTION_PATH = '%s/itemMachineDesignInventorySections.xhtml' % PLUGIN_ITEM_DETAIL_VIEW_SECTION_BASE_PATH
 PLUGIN_ITEM_DOMAIN_MACHINE_DESIGN_DELETED_ITEMS_VIEW_SECTION_PATH = '%s/itemMachineDesignDeletedItemsSections.xhtml' % PLUGIN_ITEM_DETAIL_VIEW_SECTION_BASE_PATH
 PLUGIN_ITEM_DOMAIN_APP_VIEW_SECTION_PATH = '%s/appSections.xhtml' % PLUGIN_ITEM_DETAIL_VIEW_SECTION_BASE_PATH
+PLUGIN_ITEM_DOMAIN_LOGBOOK_VIEW_SECTION_PATH = '%s/logbookSections.xhtml' % PLUGIN_ITEM_DETAIL_VIEW_SECTION_BASE_PATH
 PLUGIN_PROPERTY_INFO_ACTION_DIALOGS_PATH = 'propertyValue/infoActionDialogs.xhtml'
 PLUGIN_PROPERTY_EDIT_LIST_SUPPORT_PATH = 'propertyValue/editListSupport.xhtml'
 PLUGIN_PROPERTY_EDIT_OBJECT_SUPPORT_PATH = 'propertyValue/editObjectSupport.xhtml'
@@ -61,6 +63,11 @@ PLUGIN_MULTI_EDIT_CABLE_INVENTORY_LIST_SUPPORT_PATH = '%s/cableInventoryEditable
 PLUGIN_MULTI_EDIT_INVENTORY_LIST_SUPPORT_PATH = '%s/inventoryEditableListSupport.xhtml' % PLUGIN_MULTI_EDIT_BASE_PATH
 
 UI_INCLUDE_SYNTAX = '   <ui:include src="%s"/>\n'
+# Only the plugin named by the document type's Custom List renders its section.
+LOGBOOK_VIEW_SECTION_INCLUDE_SYNTAX = (
+    '   <ui:fragment rendered="#{itemDomainLogbookController.isPluginDocumentView(\'%s\')}">\n'
+    '       <ui:include src="%s"/>\n'
+    '   </ui:fragment>\n')
 
 PLUGIN_TEMPLATE_PATH = "../pluginTemplates"
 PLUGIN_XHTML_TEMPLATE_FILENAME = "xhtml_template.xhtml"
@@ -85,6 +92,7 @@ class PluginXhtmlParser():
         item_domain_machine_design_inventory_view_sections = ''
         item_domain_machine_design_deleted_items_view_sections = ''
         item_domain_app_view_sections = ''
+        item_domain_logbook_view_sections = ''
         property_info_action_dialogs = ''
         property_edit_list_support = ''
         property_edit_object_support = ''
@@ -120,6 +128,7 @@ class PluginXhtmlParser():
             item_domain_machine_design_deleted_items_view_sections += self.generate_ui_inlcude(PLUGIN_ITEM_DOMAIN_MACHINE_DESIGN_DELETED_ITEMS_VIEW_SECTION_PATH, plugin_name)
 
             item_domain_app_view_sections += self.generate_ui_inlcude(PLUGIN_ITEM_DOMAIN_APP_VIEW_SECTION_PATH, plugin_name)
+            item_domain_logbook_view_sections += self.generate_logbook_view_section_include(plugin_name)
 
             property_info_action_dialogs += self.generate_ui_inlcude(PLUGIN_PROPERTY_INFO_ACTION_DIALOGS_PATH, plugin_name)
             property_edit_list_support += self.generate_ui_inlcude(PLUGIN_PROPERTY_EDIT_LIST_SUPPORT_PATH, plugin_name)
@@ -169,6 +178,8 @@ class PluginXhtmlParser():
             XHTML_TEMPLATE_UI_INCLUDE_KEY, item_domain_machine_design_deleted_items_view_sections)
         result[ITEM_DOMAIN_APP_ITEMS_DETAIL_VIEW_SECTIONS] = xhtml_template_file_content.replace(
             XHTML_TEMPLATE_UI_INCLUDE_KEY, item_domain_app_view_sections)
+        result[ITEM_DOMAIN_LOGBOOK_DETAIL_VIEW_SECTIONS] = xhtml_template_file_content.replace(
+            XHTML_TEMPLATE_UI_INCLUDE_KEY, item_domain_logbook_view_sections)
         result[PROPERTY_INFO_ACTION_DIALOGS_XHTML_FILENAME] = xhtml_template_file_content.replace(
             XHTML_TEMPLATE_UI_INCLUDE_KEY, property_info_action_dialogs)
         result[PROPERTY_EDIT_LIST_SUPPORT_FILENAME] = xhtml_template_file_content.replace(
@@ -197,6 +208,12 @@ class PluginXhtmlParser():
             XHTML_TEMPLATE_UI_INCLUDE_KEY, multi_edit_inventory_list_supports)
 
         return result
+
+    def generate_logbook_view_section_include(self, plugin_name):
+        if not self.generate_ui_inlcude(PLUGIN_ITEM_DOMAIN_LOGBOOK_VIEW_SECTION_PATH, plugin_name):
+            return ''
+        return LOGBOOK_VIEW_SECTION_INCLUDE_SYNTAX % (
+            plugin_name, plugin_name + '/' + PLUGIN_ITEM_DOMAIN_LOGBOOK_VIEW_SECTION_PATH)
 
     def generate_ui_inlcude(self, plugin_section_path, plugin_name):
         plugin_path = '%s/%s' % (self.CDB_XHTML_PLUGIN_PATH, plugin_name)
