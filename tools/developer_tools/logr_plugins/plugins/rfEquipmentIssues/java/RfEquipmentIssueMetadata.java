@@ -43,6 +43,8 @@ final class RfEquipmentIssueMetadata {
     }
 
     static final List<Field> FIELDS = List.of(Field.values());
+    static final List<String> STATUS_OPTIONS = List.of("Open", "Closed", "Resolved", "No Longer Relevant");
+    static final List<String> URGENCY_OPTIONS = List.of("Info", "Low", "Moderate", "High");
 
     private RfEquipmentIssueMetadata() {
     }

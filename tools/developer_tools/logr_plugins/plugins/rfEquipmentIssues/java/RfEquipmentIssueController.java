@@ -33,8 +33,8 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
     private static final String PLUGIN_NAME = "rfEquipmentIssues";
     private static final int MAX_DESCRIPTION_LENGTH = 8000;
     private static final int MAX_TITLE_LENGTH = 128;
-    private static final List<String> STATUS_OPTIONS = List.of("Open", "Closed", "Resolved", "No Longer Relevant");
-    private static final List<String> URGENCY_OPTIONS = List.of("Info", "Low", "Moderate", "High");
+    private static final List<String> STATUS_OPTIONS = RfEquipmentIssueMetadata.STATUS_OPTIONS;
+    private static final List<String> URGENCY_OPTIONS = RfEquipmentIssueMetadata.URGENCY_OPTIONS;
 
     private Integer typeId;
     private String typeLabel;
@@ -87,7 +87,7 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
             RfEquipmentIssueMetadata.attach(utility, draft, user, path, Map.of(
                     Field.STATUS, status, Field.URGENCY, urgency, Field.SECTOR, sector,
                     Field.CAVITY, cavity, Field.GROUP, group, Field.EQUIPMENT, equipment));
-            draft.addLogEntry(formatEntry(path, status, urgency, description), user);
+            draft.addLogEntry(formatEntry(path, urgency, description), user);
             getItemController().performCreateOperations(draft, true);
         } catch (CdbException ex) {
             LOGGER.warn("Could not create RF issue for logbook type {}", typeId, ex);
@@ -112,17 +112,17 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
         return title.substring(0, Math.min(title.length(), MAX_TITLE_LENGTH - suffix.length())) + suffix;
     }
 
-    static String formatEntry(String path, String status, String urgency, String description) {
+    // Status is edited on the document view, so the entry does not record it.
+    static String formatEntry(String path, String urgency, String description) {
         // Indentation keeps the reporter's text literal when BELY renders Markdown.
         String literal = description.replace("\r\n", "\n").replace('\r', '\n').indent(4);
         return """
                 - **Equipment path:** %s
-                - **Status:** %s
                 - **Urgency:** %s
 
                 ### Issue Description
 
-                %s""".formatted(path, status, urgency, literal);
+                %s""".formatted(path, urgency, literal);
     }
 
     private EntityType getAssignedType() {
