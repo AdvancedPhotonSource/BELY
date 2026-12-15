@@ -154,6 +154,14 @@ See LICENSE file.
                                offIcon="pi pi-sort-amount-down" 
                                onchange="reversedLogsToggled()"/>
 
+        <!-- Document title precedes plugin sections, so the entries include omits it. -->
+        <ui:fragment rendered="#{itemObject.itemElementDisplayList.size() == 0}">
+            <h2>#{itemObject.name}</h2>
+        </ui:fragment>
+        <ui:fragment rendered="#{itemObject.itemElementDisplayList.size() > 0}">
+            <h1>#{itemObject.name}</h1>
+        </ui:fragment>
+
         <!-- Sections from the plugin assigned through the document type's Custom List. -->
         <ui:include src="../plugins/private/logbookDetailsViewSections.xhtml" />
 
@@ -166,12 +174,12 @@ See LICENSE file.
 
 
         <ui:fragment rendered="#{itemObject.itemElementDisplayList.size() == 0}">
-            <ui:include src="private/logbookViewObject.xhtml"/> 
+            <ui:include src="private/logbookViewObject.xhtml"/>
         </ui:fragment>
 
         <ui:fragment rendered="#{itemObject.itemElementDisplayList.size() > 0}">
-            <h1>#{itemObject.name}</h1>
-            <ui:repeat value="#{itemObject.logbookSections}" var="logbookSection">               
+            <ui:repeat value="#{itemObject.logbookSections}" var="logbookSection">
+                <h2>#{logbookSection.name}</h2>
                 <ui:include src="private/logbookViewObject.xhtml">
                     <ui:param name="itemObject"
                               value="#{logbookSection}" /> 
