@@ -6,20 +6,61 @@ See LICENSE file.
 <!-- RF summary above the entries; rendered by the core only for documents assigned to plugin:rfEquipmentIssues. -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
                 xmlns:h="jakarta.faces.html"
                 xmlns:p="http://primefaces.org/ui">
-    <p:panel id="rfEquipmentIssueSummary" header="RF Equipment Issue"
+    <p:panel id="rfEquipmentIssueSummary"
              style="clear: both; margin: 0.5em 0"
              rendered="#{rfEquipmentIssueView.hasSummary(itemObject)}">
-        <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank">
+        <f:facet name="header">
+            <i class="fa fa-wrench" />
+            <h:outputText value=" Issue Details " />
+            <p:tag value="#{rfEquipmentIssueView.getStatus(itemObject)}"
+                   severity="#{rfEquipmentIssueView.getStatusSeverity(itemObject)}" />
+            <h:outputText value=" " />
+            <p:tag value="#{rfEquipmentIssueView.getUrgency(itemObject)} urgency"
+                   severity="#{rfEquipmentIssueView.getUrgencySeverity(itemObject)}" />
+        </f:facet>
+
+        <!-- Comments inside the grid render as cells, so notes live here:
+             Status uses the stock pencil-toggled inplace (see itemStatusPanelGridObject.xhtml) and the save rechecks access;
+             cancel re-renders without submitting so an abandoned choice is discarded. -->
+        <p:panelGrid columns="2" layout="tabular" styleClass="viewEntityDetails">
             <h:outputLabel value="Equipment path" styleClass="entityDataEmphasizedLabel" />
-            <h:outputText id="rfEquipmentPath" value="#{rfEquipmentIssueView.getEquipmentPath(itemObject)}" />
+            <h:outputText id="rfEquipmentPath" value="#{rfEquipmentIssueView.getEquipmentPath(itemObject)}"
+                          styleClass="entityDataEmphasizedText" />
 
-            <h:outputLabel value="Status" styleClass="entityDataEmphasizedLabel" />
-            <h:outputText id="rfStatus" value="#{rfEquipmentIssueView.getStatus(itemObject)}" />
+            <h:outputLabel for="rfStatusInplace" value="Status" styleClass="entityDataLabel" />
+            <p:inplace id="rfStatusInplace"
+                       widgetVar="rfStatusInplaceWidget"
+                       editor="#{isEntityWriteable}"
+                       toggleable="false">
+                <p:ajax event="save" listener="#{rfEquipmentIssueView.saveStatus}"
+                        update="rfEquipmentIssueSummary @id(messages)" />
+                <p:ajax event="cancel" process="@none" update="rfStatusInplace" />
 
-            <h:outputLabel value="Urgency" styleClass="entityDataEmphasizedLabel" />
-            <h:outputText id="rfUrgency" value="#{rfEquipmentIssueView.getUrgency(itemObject)}" />
+                <f:facet name="output">
+                    <p:outputPanel styleClass="inlineFlexOutputPanel">
+                        <p:commandLink id="rfStatusEditButton"
+                                       styleClass="fa-link-icon fa-icon fa fa-pencil"
+                                       onclick="PF('rfStatusInplaceWidget').show(); return false;"
+                                       rendered="#{isEntityWriteable}">
+                            <p:tooltip for="rfStatusEditButton" value="Edit Status" />
+                        </p:commandLink>
+                        <h:outputText id="rfStatus" value="#{rfEquipmentIssueView.getStatus(itemObject)}"
+                                      styleClass="entityDataText" />
+                    </p:outputPanel>
+                </f:facet>
+                <f:facet name="input">
+                    <p:selectOneMenu id="rfStatusMenu" value="#{rfEquipmentIssueView.selectedStatus}">
+                        <f:selectItems value="#{rfEquipmentIssueView.statusOptions}" />
+                    </p:selectOneMenu>
+                </f:facet>
+            </p:inplace>
+
+            <h:outputLabel value="Urgency" styleClass="entityDataLabel" />
+            <h:outputText id="rfUrgency" value="#{rfEquipmentIssueView.getUrgency(itemObject)}"
+                          styleClass="entityDataText" />
         </p:panelGrid>
     </p:panel>
 </ui:composition>
