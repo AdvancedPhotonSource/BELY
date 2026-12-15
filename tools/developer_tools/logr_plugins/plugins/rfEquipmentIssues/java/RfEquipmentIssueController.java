@@ -87,7 +87,7 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
             RfEquipmentIssueMetadata.attach(utility, draft, user, path, Map.of(
                     Field.STATUS, status, Field.URGENCY, urgency, Field.SECTOR, sector,
                     Field.CAVITY, cavity, Field.GROUP, group, Field.EQUIPMENT, equipment));
-            draft.addLogEntry(formatEntry(path, urgency, description), user);
+            draft.addLogEntry(formatEntry(description), user);
             getItemController().performCreateOperations(draft, true);
         } catch (CdbException ex) {
             LOGGER.warn("Could not create RF issue for logbook type {}", typeId, ex);
@@ -112,17 +112,14 @@ public class RfEquipmentIssueController extends ItemControllerExtensionHelper im
         return title.substring(0, Math.min(title.length(), MAX_TITLE_LENGTH - suffix.length())) + suffix;
     }
 
-    // Status is edited on the document view, so the entry does not record it.
-    static String formatEntry(String path, String urgency, String description) {
+    // Path, urgency, and status are shown in the Issue Details panel, so the entry records only the description.
+    static String formatEntry(String description) {
         // Indentation keeps the reporter's text literal when BELY renders Markdown.
         String literal = description.replace("\r\n", "\n").replace('\r', '\n').indent(4);
         return """
-                - **Equipment path:** %s
-                - **Urgency:** %s
-
                 ### Issue Description
 
-                %s""".formatted(path, urgency, literal);
+                %s""".formatted(literal);
     }
 
     private EntityType getAssignedType() {
