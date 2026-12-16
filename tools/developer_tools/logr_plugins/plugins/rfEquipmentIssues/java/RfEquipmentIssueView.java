@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * RF summary on the stock document view: reads the stored RF property and saves in-place status edits.
+ * RF summary on the stock document view: reads the stored RF property and saves in-place status and urgency edits.
  */
 @Named
 @RequestScoped
@@ -33,6 +33,7 @@ public class RfEquipmentIssueView {
     private boolean typeLoaded;
     private PropertyType type;
     private String selectedStatus;
+    private String selectedUrgency;
 
     public boolean hasSummary(Item document) {
         return findProperty(document) != null;
@@ -64,6 +65,10 @@ public class RfEquipmentIssueView {
         return RfEquipmentIssueMetadata.STATUS_OPTIONS;
     }
 
+    public List<String> getUrgencyOptions() {
+        return RfEquipmentIssueMetadata.URGENCY_OPTIONS;
+    }
+
     public String getSelectedStatus() {
         return selectedStatus != null ? selectedStatus : getStatus(getController().getCurrent());
     }
@@ -72,30 +77,48 @@ public class RfEquipmentIssueView {
         this.selectedStatus = selectedStatus;
     }
 
+    public String getSelectedUrgency() {
+        return selectedUrgency != null ? selectedUrgency : getUrgency(getController().getCurrent());
+    }
+
+    public void setSelectedUrgency(String selectedUrgency) {
+        this.selectedUrgency = selectedUrgency;
+    }
+
     public void saveStatus() {
+        saveField(Field.STATUS, selectedStatus, getStatusOptions());
+        selectedStatus = null;
+    }
+
+    public void saveUrgency() {
+        saveField(Field.URGENCY, selectedUrgency, getUrgencyOptions());
+        selectedUrgency = null;
+    }
+
+    private void saveField(Field field, String selected, List<String> options) {
+        String label = field.getKey().toLowerCase();
         ItemDomainLogbookController controller = getController();
         ItemDomainLogbook document = controller.getCurrent();
         // Recheck on submit; rendering the editor is not authorization.
         if (document == null || !controller.isPluginDocumentView(PLUGIN_NAME)
                 || !LoginController.getInstance().isEntityWriteable(document.getEntityInfo())) {
-            SessionUtility.addErrorMessage("Error", "You cannot change the status of this RF issue.");
+            SessionUtility.addErrorMessage("Error", "You cannot change the " + label + " of this RF issue.");
             return;
         }
         PropertyValue property = findProperty(document);
-        if (property == null || selectedStatus == null || !getStatusOptions().contains(selectedStatus)) {
-            SessionUtility.addErrorMessage("Error", "Select a valid status.");
+        if (property == null || selected == null || !options.contains(selected)) {
+            SessionUtility.addErrorMessage("Error", "Select a valid " + label + ".");
             return;
         }
-        if (selectedStatus.equals(getStatus(document))) {
+        if (selected.equals(RfEquipmentIssueMetadata.getStoredValue(property, field.getKey()))) {
             return;
         }
-        property.setPropertyMetadataValue(Field.STATUS.getKey(), selectedStatus);
+        property.setPropertyMetadataValue(field.getKey(), selected);
         // Stock update: audit fields, property history, and MQTT update event; reloads on success.
         if (controller.update() == null) {
             // Discard the unsaved change so the session copy matches the database.
             controller.reloadCurrent();
         }
-        selectedStatus = null;
     }
 
     private static ItemDomainLogbookController getController() {
